@@ -2,18 +2,20 @@
 <html lang="km">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>⚡ HAKK TOOL ⚡ - Advanced Tools</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- html2canvas for CV PNG export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="main-container">
         <!-- Header -->
-        <div class="cyber-header">
+        <header class="cyber-header">
             <div class="header-content">
                 <h1 class="glitch">⚡ HAKK TOOL ⚡</h1>
-                <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()">
+                <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode">
                     <i class="fas fa-moon"></i>
                     <span class="toggle-text">DARK</span>
                 </button>
@@ -24,10 +26,10 @@
                 <span class="circle"></span>
                 <span class="line"></span>
             </div>
-        </div>
+        </header>
 
         <!-- Telegram Info -->
-        <div class="telegram-info">
+        <section class="telegram-info">
             <div class="neon-card">
                 <div class="neon-icon">
                     <i class="fab fa-telegram"></i>
@@ -35,16 +37,16 @@
                 <div class="neon-content">
                     <div class="neon-item">
                         <span class="neon-label">👑 OWNER :</span>
-                        <a href="https://t.me/TH3Cen_cee" target="_blank" class="neon-link owner">
+                        <a href="https://t.me/TH3Cen_cee" target="_blank" rel="noopener noreferrer" class="neon-link owner">
                             <i class="fas fa-crown"></i> @TH3Cen_cee
                         </a>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Visitor Info Display -->
-        <div class="visitor-banner" id="visitorBanner">
+        <section class="visitor-banner" id="visitorBanner">
             <div class="visitor-item">
                 <span class="visitor-item-label"><i class="fas fa-network-wired"></i> Your IP Address</span>
                 <span class="visitor-item-value" id="visitorIP">Detecting...</span>
@@ -61,53 +63,56 @@
                 <span class="visitor-item-label"><i class="fas fa-clock"></i> Access Time</span>
                 <span class="visitor-item-value" id="visitorTime">Detecting...</span>
             </div>
-        </div>
+        </section>
 
         <!-- Menu -->
-        <div class="cyber-menu">
+        <nav class="cyber-menu" aria-label="Tools Navigation">
             <button class="cyber-btn active" onclick="showTool('ip')" id="menu-ip">
-                <i class="fas fa-globe"></i> IP LOOKUP
+                <i class="fas fa-globe"></i> <span>IP LOOKUP</span>
             </button>
             <button class="cyber-btn" onclick="showTool('link')" id="menu-link">
-                <i class="fas fa-shield-alt"></i> LINK CHECKER
+                <i class="fas fa-shield-alt"></i> <span>LINK CHECKER</span>
             </button>
             <button class="cyber-btn" onclick="showTool('gmail')" id="menu-gmail">
-                <i class="fas fa-envelope"></i> GMAIL GEN
+                <i class="fas fa-envelope"></i> <span>GMAIL GEN</span>
             </button>
             <button class="cyber-btn" onclick="showTool('repeat')" id="menu-repeat">
-                <i class="fas fa-repeat"></i> REPEAT WORD
+                <i class="fas fa-repeat"></i> <span>REPEAT WORD</span>
             </button>
             <button class="cyber-btn" onclick="showTool('encode')" id="menu-encode">
-                <i class="fas fa-exchange-alt"></i> ENCODER/DECODER
+                <i class="fas fa-exchange-alt"></i> <span>ENCODER</span>
             </button>
             <button class="cyber-btn" onclick="showTool('password')" id="menu-password">
-                <i class="fas fa-lock"></i> PASSWORD
+                <i class="fas fa-lock"></i> <span>PASSWORD</span>
             </button>
             <button class="cyber-btn" onclick="showTool('qrcode')" id="menu-qrcode">
-                <i class="fas fa-qrcode"></i> QR CODE
+                <i class="fas fa-qrcode"></i> <span>QR CODE</span>
             </button>
-        </div>
+            <button class="cyber-btn" onclick="showTool('cv')" id="menu-cv">
+                <i class="fas fa-file-alt"></i> <span>CV BUILDER</span>
+            </button>
+        </nav>
 
         <!-- Tool Container -->
-        <div class="glass-container" id="toolContainer">
+        <main class="glass-container" id="toolContainer">
             <!-- Tools will be loaded here -->
-        </div>
+        </main>
 
         <!-- Footer -->
-        <div class="cyber-footer">
+        <footer class="cyber-footer">
             <p>⚡ DEVELOPED BY <span class="neon-text">HAKK</span> ⚡</p>
             <div class="footer-stats">
-                <span><i class="fas fa-bolt"></i> 7 TOOLS</span>
+                <span><i class="fas fa-bolt"></i> 8 TOOLS</span>
                 <span><i class="fas fa-shield-alt"></i> SECURE</span>
                 <span><i class="fas fa-infinity"></i> FREE</span>
             </div>
-        </div>
+        </footer>
     </div>
 
     <!-- Password Modal Overlay -->
     <div class="password-modal-overlay" id="passwordModal" style="display: none;">
         <div class="password-modal">
-            <button class="modal-close-btn" onclick="closePasswordModal()" title="Close">
+            <button class="modal-close-btn" onclick="closePasswordModal()" title="Close" aria-label="Close Modal">
                 <i class="fas fa-times"></i>
             </button>
 
