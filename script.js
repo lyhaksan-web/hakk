@@ -1365,6 +1365,39 @@ function getCVToolHTML() {
                     </div>
 
                     <div class="cv-editor-body">
+                        <div class="cv-form-group-title">CV Background &amp; Style Color</div>
+                        <div class="cv-field">
+                            <label>Sidebar Background Color</label>
+                            <div class="cv-color-row" id="cv-sidebar-swatches">
+                                <button type="button" class="cv-color-swatch active" data-color="#143d59" style="background:#143d59;" title="Classic Navy" onclick="setCVSidebarColor('#143d59')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#0f766e" style="background:#0f766e;" title="Deep Teal" onclick="setCVSidebarColor('#0f766e')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#065f46" style="background:#065f46;" title="Forest Green" onclick="setCVSidebarColor('#065f46')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#1e293b" style="background:#1e293b;" title="Slate Charcoal" onclick="setCVSidebarColor('#1e293b')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#312e81" style="background:#312e81;" title="Royal Indigo" onclick="setCVSidebarColor('#312e81')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#7f1d1d" style="background:#7f1d1d;" title="Burgundy" onclick="setCVSidebarColor('#7f1d1d')"></button>
+                                <label class="cv-color-picker-wrap" title="Custom Sidebar Color">
+                                    <input type="color" id="cv-in-sidebar-color" value="#143d59" />
+                                    <span>Custom</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="cv-field">
+                            <label>Page Background Color</label>
+                            <div class="cv-color-row" id="cv-paper-swatches">
+                                <button type="button" class="cv-color-swatch active" data-color="#ffffff" style="background:#ffffff;" title="Pure White" onclick="setCVPaperColor('#ffffff')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#fdfbf7" style="background:#fdfbf7;" title="Warm Cream" onclick="setCVPaperColor('#fdfbf7')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#f8fafc" style="background:#f8fafc;" title="Soft Gray" onclick="setCVPaperColor('#f8fafc')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#f0f9ff" style="background:#f0f9ff;" title="Ice Blue" onclick="setCVPaperColor('#f0f9ff')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#f0fdf4" style="background:#f0fdf4;" title="Mint Tint" onclick="setCVPaperColor('#f0fdf4')"></button>
+                                <button type="button" class="cv-color-swatch" data-color="#faf5ff" style="background:#faf5ff;" title="Lavender Tint" onclick="setCVPaperColor('#faf5ff')"></button>
+                                <label class="cv-color-picker-wrap" title="Custom Page Color">
+                                    <input type="color" id="cv-in-paper-color" value="#ffffff" />
+                                    <span>Custom</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <div class="cv-form-group-title">Profile Photo &amp; Header</div>
                         <div class="cv-field">
                             <label for="cv-in-photo">Upload Profile Picture</label>
@@ -1386,9 +1419,13 @@ function getCVToolHTML() {
                                 <input type="text" id="cv-in-phone" placeholder="Enter your phone number" />
                             </div>
                             <div class="cv-field">
-                                <label for="cv-in-telegram">Telegram / Secondary</label>
-                                <input type="text" id="cv-in-telegram" placeholder="Enter Telegram or secondary number" />
+                                <label for="cv-in-email">Email Address</label>
+                                <input type="email" id="cv-in-email" placeholder="Enter your email address" />
                             </div>
+                        </div>
+                        <div class="cv-field">
+                            <label for="cv-in-telegram">Telegram / Secondary</label>
+                            <input type="text" id="cv-in-telegram" placeholder="Enter Telegram or secondary number" />
                         </div>
                         <div class="cv-field">
                             <label for="cv-in-address">Current Address</label>
@@ -1511,6 +1548,13 @@ function getCVToolHTML() {
 
                                     <div class="cv-contact-item">
                                         <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.23l-8 5-8-5V6l8 5 8-5v2.23z"/>
+                                        </svg>
+                                        <span id="cv-out-email"></span>
+                                    </div>
+
+                                    <div class="cv-contact-item">
+                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/>
                                         </svg>
                                         <span id="cv-out-telegram"></span>
@@ -1626,10 +1670,25 @@ function initCVBuilder() {
         reader.readAsDataURL(file);
     });
 
+    const sidebarColorInput = document.getElementById('cv-in-sidebar-color');
+    if (sidebarColorInput) {
+        sidebarColorInput.addEventListener('input', (e) => {
+            setCVSidebarColor(e.target.value);
+        });
+    }
+
+    const paperColorInput = document.getElementById('cv-in-paper-color');
+    if (paperColorInput) {
+        paperColorInput.addEventListener('input', (e) => {
+            setCVPaperColor(e.target.value);
+        });
+    }
+
     bindCVText('cv-in-name', ['cv-out-name'], 'YOUR NAME');
     bindCVText('cv-in-name', ['cv-out-pd-name'], '');
     bindCVText('cv-in-position', ['cv-out-position']);
     bindCVText('cv-in-phone', ['cv-out-phone']);
+    bindCVText('cv-in-email', ['cv-out-email']);
     bindCVText('cv-in-telegram', ['cv-out-telegram']);
     bindCVText('cv-in-address', ['cv-out-address']);
     bindCVText('cv-in-about', ['cv-out-about']);
@@ -1648,6 +1707,57 @@ function initCVBuilder() {
     bindCVList('cv-in-interests', 'cv-out-interests');
 
     setTimeout(updatePreviewScale, 60);
+}
+
+function getHexLuminance(hex) {
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return 0;
+    const r = parseInt(clean.substring(0, 2), 16);
+    const g = parseInt(clean.substring(2, 4), 16);
+    const b = parseInt(clean.substring(4, 6), 16);
+    return (0.299 * r) + (0.587 * g) + (0.114 * b);
+}
+
+function setCVSidebarColor(color) {
+    const cvDoc = document.getElementById('cv-document');
+    if (!cvDoc) return;
+
+    cvDoc.style.setProperty('--cv-sidebar-bg', color);
+
+    const isLight = getHexLuminance(color) > 165;
+    cvDoc.style.setProperty('--cv-sidebar-text', isLight ? '#111827' : '#ffffff');
+    cvDoc.style.setProperty('--cv-sidebar-subtext', isLight ? '#1f2937' : '#f3f4f6');
+
+    const picker = document.getElementById('cv-in-sidebar-color');
+    if (picker && picker.value.toLowerCase() !== color.toLowerCase()) {
+        picker.value = color;
+    }
+
+    document.querySelectorAll('#cv-sidebar-swatches .cv-color-swatch').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.color.toLowerCase() === color.toLowerCase());
+    });
+}
+
+function setCVPaperColor(color) {
+    const cvDoc = document.getElementById('cv-document');
+    if (!cvDoc) return;
+
+    cvDoc.style.setProperty('--cv-paper-bg', color);
+
+    const isDark = getHexLuminance(color) < 110;
+    cvDoc.style.setProperty('--cv-main-heading', isDark ? '#f8fafc' : '#111827');
+    cvDoc.style.setProperty('--cv-main-text', isDark ? '#e2e8f0' : '#1f2937');
+    cvDoc.style.setProperty('--cv-main-muted', isDark ? '#cbd5e1' : '#374151');
+    cvDoc.style.setProperty('--cv-main-border', isDark ? '#94a3b8' : '#374151');
+
+    const picker = document.getElementById('cv-in-paper-color');
+    if (picker && picker.value.toLowerCase() !== color.toLowerCase()) {
+        picker.value = color;
+    }
+
+    document.querySelectorAll('#cv-paper-swatches .cv-color-swatch').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.color.toLowerCase() === color.toLowerCase());
+    });
 }
 
 function updatePreviewScale() {
@@ -1792,6 +1902,7 @@ function downloadCVAsImage() {
     const cvElement = document.getElementById('cv-document');
     const rawName = document.getElementById('cv-in-name').value.trim() || 'CV';
     const fileName = rawName.replace(/\s+/g, '_') + '_CV.png';
+    const paperColor = document.getElementById('cv-in-paper-color')?.value || '#ffffff';
 
     const prevTransform = wrapper.style.transform;
     const prevMargin = wrapper.style.marginBottom;
@@ -1801,7 +1912,7 @@ function downloadCVAsImage() {
     html2canvas(cvElement, {
         scale: 2,
         useCORS: true,
-        backgroundColor: '#ffffff'
+        backgroundColor: paperColor
     })
         .then((canvas) => {
             const link = document.createElement('a');
