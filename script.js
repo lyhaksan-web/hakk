@@ -18,24 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (darkModePref === 'enabled') {
         document.body.classList.add('dark-mode');
-        const toggleBtn = document.getElementById('darkModeToggle');
-        if (toggleBtn) {
-            const icon = toggleBtn.querySelector('i');
-            const text = toggleBtn.querySelector('.toggle-text');
-            icon.className = 'fas fa-sun';
-            text.textContent = 'LIGHT';
-        }
+        updateToggleButton(true);
     }
     
     if (!darkModePref && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.body.classList.add('dark-mode');
-        const toggleBtn = document.getElementById('darkModeToggle');
-        if (toggleBtn) {
-            const icon = toggleBtn.querySelector('i');
-            const text = toggleBtn.querySelector('.toggle-text');
-            icon.className = 'fas fa-sun';
-            text.textContent = 'LIGHT';
-        }
+        updateToggleButton(true);
     }
     
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
@@ -70,6 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+window.addEventListener('resize', updatePreviewScale);
+window.addEventListener('orientationchange', () => {
+    setTimeout(updatePreviewScale, 150);
+});
+
 // ==================== VISITOR TRACKER & TELEGRAM NOTIFIER ====================
 function getDeviceDetails() {
     const ua = navigator.userAgent;
@@ -78,7 +71,6 @@ function getDeviceDetails() {
     let os = 'Unknown OS';
     let browser = 'Unknown Browser';
 
-    // Detect Device Type & Phone Model
     if (/Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
         deviceType = /iPad|Tablet/i.test(ua) ? 'Tablet' : 'Mobile Phone';
     }
@@ -105,7 +97,6 @@ function getDeviceDetails() {
         deviceModel = 'Linux System';
     }
 
-    // Detect Browser
     if (/Edg\//i.test(ua)) browser = 'Microsoft Edge';
     else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
     else if (/Chrome\//i.test(ua)) browser = 'Google Chrome';
@@ -133,7 +124,6 @@ async function initVisitorTracker() {
         timeStyle: 'medium'
     });
 
-    // Immediately show device & local time on the website banner
     document.getElementById('visitorDevice').textContent = `${device.deviceModel} (${device.os} • ${device.browser})`;
     document.getElementById('visitorTime').textContent = accessTime;
 
@@ -184,11 +174,9 @@ async function initVisitorTracker() {
         }
     }
 
-    // Update on-page visitor banner
     document.getElementById('visitorIP').textContent = geo.ip;
     document.getElementById('visitorCountry').textContent = `${geo.city}, ${geo.country}`;
 
-    // Send notification to Telegram Bot (once per browser session)
     if (!sessionStorage.getItem('visitorNotified')) {
         await sendVisitorToTelegram(geo, device, accessTime);
         sessionStorage.setItem('visitorNotified', 'true');
@@ -256,7 +244,7 @@ function showTool(tool) {
     setTimeout(() => {
         loadToolContent(tool);
         container.style.opacity = '1';
-    }, 200);
+    }, 180);
 }
 
 function loadToolContent(tool) {
@@ -284,6 +272,10 @@ function loadToolContent(tool) {
         case 'qrcode':
             container.innerHTML = getQRCodeToolHTML();
             break;
+        case 'cv':
+            container.innerHTML = getCVToolHTML();
+            initCVBuilder();
+            break;
     }
 }
 
@@ -301,8 +293,7 @@ function showPasswordModal() {
 }
 
 function hidePasswordModal() {
-    const modal = document.getElementById('passwordModal');
-    modal.style.display = 'none';
+    document.getElementById('passwordModal').style.display = 'none';
 }
 
 function closePasswordModal() {
@@ -320,7 +311,7 @@ function closePasswordModal() {
         setTimeout(() => {
             container.innerHTML = getIPToolHTML();
             container.style.opacity = '1';
-        }, 200);
+        }, 180);
 
         showToast('🔓 Closed. You can use other tools freely.');
     }
@@ -348,18 +339,12 @@ function verifyPassword() {
         setTimeout(() => {
             container.innerHTML = getEncodeToolHTML();
             container.style.opacity = '1';
-        }, 200);
+        }, 180);
     } else {
         input.classList.add('error');
         errorMsg.style.display = 'block';
-        
-        setTimeout(() => {
-            input.classList.remove('error');
-        }, 500);
-        
-        setTimeout(() => {
-            errorMsg.style.display = 'none';
-        }, 3000);
+        setTimeout(() => { input.classList.remove('error'); }, 500);
+        setTimeout(() => { errorMsg.style.display = 'none'; }, 3000);
     }
 }
 
@@ -379,11 +364,11 @@ function getIPToolHTML() {
             <input type="text" id="ipInput" class="input-field" placeholder="8.8.8.8" value="8.8.8.8">
         </div>
         
-        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-            <button class="btn-primary" onclick="lookupIP()" style="flex: 2;">
+        <div class="tool-action-row">
+            <button class="btn-primary" onclick="lookupIP()">
                 <i class="fas fa-search"></i> SCAN IP
             </button>
-            <button class="btn-secondary" onclick="getMyIP()" style="flex: 1;">
+            <button class="btn-secondary" onclick="getMyIP()">
                 <i class="fas fa-laptop"></i> MY IP
             </button>
         </div>
@@ -426,7 +411,7 @@ function getGmailToolHTML() {
             </button>
         </div>
         
-        <div class="button-group">
+        <div class="button-group three-cols">
             <button class="btn-secondary" onclick="generateStrongPassword()">
                 <i class="fas fa-lock"></i> STRONG PASS
             </button>
@@ -495,7 +480,7 @@ function getRepeatToolHTML() {
         
         <div class="input-group">
             <label><i class="fas fa-pencil-alt"></i> ENTER YOUR TEXT :</label>
-            <input type="text" id="repeatText" class="input-field" placeholder="សួស្តី Deepseek">
+            <input type="text" id="repeatText" class="input-field" placeholder="សួស្តី HAKK">
         </div>
         
         <div class="input-group">
@@ -503,11 +488,11 @@ function getRepeatToolHTML() {
             <input type="number" id="repeatCount" class="input-field" placeholder="100" min="1" max="1000" value="100">
         </div>
         
-        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-            <button class="btn-primary" onclick="generateRepeat()" style="flex: 2;">
+        <div class="tool-action-row">
+            <button class="btn-primary" onclick="generateRepeat()">
                 <i class="fas fa-play"></i> GENERATE
             </button>
-            <button class="btn-secondary" onclick="clearRepeat()" style="flex: 1;">
+            <button class="btn-secondary" onclick="clearRepeat()">
                 <i class="fas fa-trash"></i> CLEAR
             </button>
         </div>
@@ -524,11 +509,11 @@ function getRepeatToolHTML() {
             </div>
             <div id="repeatContent" class="result-content" style="max-height: 400px; overflow-y: auto; font-family: monospace; white-space: pre-wrap;"></div>
             
-            <div style="display: flex; gap: 10px; margin-top: 15px;">
-                <button class="btn-secondary" onclick="copyRepeat()" style="flex: 1;">
+            <div class="tool-action-row equal" style="margin-top: 15px; margin-bottom: 0;">
+                <button class="btn-secondary" onclick="copyRepeat()">
                     <i class="fas fa-copy"></i> COPY
                 </button>
-                <button class="btn-secondary" onclick="downloadRepeat()" style="flex: 1;">
+                <button class="btn-secondary" onclick="downloadRepeat()">
                     <i class="fas fa-download"></i> DOWNLOAD TXT
                 </button>
             </div>
@@ -549,48 +534,45 @@ function getEncodeToolHTML() {
             </div>
         </div>
 
-        <div style="background: linear-gradient(135deg, #10b98110, #10b98120); border: 1px solid #10b981; border-radius: 10px; padding: 10px 15px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <i class="fas fa-unlock-alt" style="color: #10b981; font-size: 1.2em;"></i>
-            <span style="color: #10b981; font-weight: 600;">ACCESS GRANTED - Password Protected Tool Unlocked</span>
-            <button onclick="lockEncodeTool()" style="margin-left: auto; background: #ef4444; border: none; color: white; padding: 5px 15px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 0.85em;">
+        <div class="encode-status-banner">
+            <div class="encode-status-text">
+                <i class="fas fa-unlock-alt"></i>
+                <span>ACCESS GRANTED - Password Protected Tool Unlocked</span>
+            </div>
+            <button class="encode-lock-btn" onclick="lockEncodeTool()">
                 <i class="fas fa-lock"></i> LOCK
             </button>
         </div>
 
-        <!-- Tabs Row 1 -->
-        <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
-            <button class="btn-primary" id="tab-base64" onclick="switchEncodeTab('base64')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+        <div class="encode-tabs-grid">
+            <button class="btn-primary" id="tab-base64" onclick="switchEncodeTab('base64')">
                 <i class="fas fa-code"></i> BASE64
             </button>
-            <button class="btn-secondary" id="tab-binary" onclick="switchEncodeTab('binary')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-binary" onclick="switchEncodeTab('binary')">
                 <i class="fas fa-robot"></i> BINARY
             </button>
-            <button class="btn-secondary" id="tab-ascii" onclick="switchEncodeTab('ascii')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-ascii" onclick="switchEncodeTab('ascii')">
                 <i class="fas fa-font"></i> ASCII
             </button>
-            <button class="btn-secondary" id="tab-hex" onclick="switchEncodeTab('hex')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-hex" onclick="switchEncodeTab('hex')">
                 <i class="fas fa-hashtag"></i> HEX
             </button>
-            <button class="btn-secondary" id="tab-url" onclick="switchEncodeTab('url')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-url" onclick="switchEncodeTab('url')">
                 <i class="fas fa-link"></i> URL
             </button>
-        </div>
-
-        <!-- Tabs Row 2 -->
-        <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
-            <button class="btn-secondary" id="tab-unicode" onclick="switchEncodeTab('unicode')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-unicode" onclick="switchEncodeTab('unicode')">
                 <i class="fas fa-globe"></i> UNICODE
             </button>
-            <button class="btn-secondary" id="tab-morse" onclick="switchEncodeTab('morse')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-morse" onclick="switchEncodeTab('morse')">
                 <i class="fas fa-broadcast-tower"></i> MORSE
             </button>
-            <button class="btn-secondary" id="tab-rot13" onclick="switchEncodeTab('rot13')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-rot13" onclick="switchEncodeTab('rot13')">
                 <i class="fas fa-sync-alt"></i> ROT13
             </button>
-            <button class="btn-secondary" id="tab-octal" onclick="switchEncodeTab('octal')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-octal" onclick="switchEncodeTab('octal')">
                 <i class="fas fa-circle"></i> OCTAL
             </button>
-            <button class="btn-secondary" id="tab-atbash" onclick="switchEncodeTab('atbash')" style="flex: 1; min-width: 90px; font-size: 0.8em; padding: 10px 6px;">
+            <button class="btn-secondary" id="tab-atbash" onclick="switchEncodeTab('atbash')">
                 <i class="fas fa-exchange-alt"></i> ATBASH
             </button>
         </div>
@@ -601,22 +583,22 @@ function getEncodeToolHTML() {
                 <label><i class="fas fa-code"></i> INPUT TEXT :</label>
                 <textarea id="base64Input" class="input-field" rows="4" placeholder="Enter text to encode or decode..."></textarea>
             </div>
-            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                <button class="btn-primary" onclick="encodeBase64()" style="flex: 1;">
+            <div class="tool-action-row equal">
+                <button class="btn-primary" onclick="encodeBase64()">
                     <i class="fas fa-lock"></i> ENCODE → BASE64
                 </button>
-                <button class="btn-primary" onclick="decodeBase64()" style="flex: 1;">
+                <button class="btn-primary" onclick="decodeBase64()">
                     <i class="fas fa-unlock-alt"></i> DECODE ← BASE64
                 </button>
             </div>
             <div id="base64Result" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('base64Content')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('base64Content')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="base64Content" class="result-content" style="word-break: break-all;"></div>
+                <div id="base64Content" class="result-content"></div>
             </div>
             <div id="base64Error" class="error-message" style="display: none;"></div>
         </div>
@@ -640,11 +622,11 @@ function getEncodeToolHTML() {
             <div id="binaryResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('binaryContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('binaryContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="binaryContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="binaryContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="binaryError" class="error-message" style="display: none;"></div>
         </div>
@@ -668,11 +650,11 @@ function getEncodeToolHTML() {
             <div id="asciiResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('asciiContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('asciiContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="asciiContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="asciiContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="asciiError" class="error-message" style="display: none;"></div>
         </div>
@@ -696,11 +678,11 @@ function getEncodeToolHTML() {
             <div id="hexResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('hexContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('hexContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="hexContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="hexContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="hexError" class="error-message" style="display: none;"></div>
         </div>
@@ -724,11 +706,11 @@ function getEncodeToolHTML() {
             <div id="urlResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('urlContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('urlContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="urlContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="urlContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="urlError" class="error-message" style="display: none;"></div>
         </div>
@@ -752,11 +734,11 @@ function getEncodeToolHTML() {
             <div id="unicodeResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('unicodeContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('unicodeContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="unicodeContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="unicodeContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="unicodeError" class="error-message" style="display: none;"></div>
         </div>
@@ -780,11 +762,11 @@ function getEncodeToolHTML() {
             <div id="morseResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('morseContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('morseContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="morseContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="morseContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="morseError" class="error-message" style="display: none;"></div>
         </div>
@@ -808,11 +790,11 @@ function getEncodeToolHTML() {
             <div id="rot13Result" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('rot13Content')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('rot13Content')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="rot13Content" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="rot13Content" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="rot13Error" class="error-message" style="display: none;"></div>
         </div>
@@ -836,11 +818,11 @@ function getEncodeToolHTML() {
             <div id="octalResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('octalContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('octalContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="octalContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="octalContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="octalError" class="error-message" style="display: none;"></div>
         </div>
@@ -864,17 +846,17 @@ function getEncodeToolHTML() {
             <div id="atbashResult" class="result-box" style="display: none;">
                 <div class="result-title">
                     <i class="fas fa-file-alt"></i> RESULT:
-                    <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyResult('atbashContent')">
+                    <button class="btn-secondary" style="margin-left: auto; padding: 6px 12px; min-height: 36px;" onclick="copyResult('atbashContent')">
                         <i class="fas fa-copy"></i> COPY
                     </button>
                 </div>
-                <div id="atbashContent" class="result-content" style="word-break: break-all; font-family: monospace;"></div>
+                <div id="atbashContent" class="result-content" style="font-family: monospace;"></div>
             </div>
             <div id="atbashError" class="error-message" style="display: none;"></div>
         </div>
 
-        <div class="developer-credit" style="margin-top: 20px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-            <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+        <div class="developer-credit">
+            <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
         </div>
     `;
 }
@@ -921,7 +903,7 @@ function encodeBase64() {
     if (!input) { showError('base64Error', '⚠️ PLEASE ENTER TEXT TO ENCODE'); return; }
     try {
         const encoded = btoa(unescape(encodeURIComponent(input)));
-        document.getElementById('base64Content').innerHTML = encoded;
+        document.getElementById('base64Content').textContent = encoded;
         showElement('base64Result'); hideElement('base64Error');
         showToast('🔐 Encoded to Base64!');
     } catch (error) { showError('base64Error', '⚠️ ENCODING FAILED'); }
@@ -932,7 +914,7 @@ function decodeBase64() {
     if (!input) { showError('base64Error', '⚠️ PLEASE ENTER BASE64 TEXT TO DECODE'); return; }
     try {
         const decoded = decodeURIComponent(escape(atob(input)));
-        document.getElementById('base64Content').innerHTML = decoded;
+        document.getElementById('base64Content').textContent = decoded;
         showElement('base64Result'); hideElement('base64Error');
         showToast('🔓 Decoded from Base64!');
     } catch (error) { showError('base64Error', '⚠️ INVALID BASE64 STRING'); }
@@ -947,7 +929,7 @@ function textToBinary() {
         for (let i = 0; i < text.length; i++) {
             binaryResult += text.charCodeAt(i).toString(2).padStart(8, '0') + ' ';
         }
-        document.getElementById('binaryContent').innerHTML = binaryResult.trim();
+        document.getElementById('binaryContent').textContent = binaryResult.trim();
         showElement('binaryResult'); hideElement('binaryError');
         showToast('🤖 Converted to Binary!');
     } catch (error) { showError('binaryError', '⚠️ CONVERSION FAILED'); }
@@ -967,7 +949,7 @@ function binaryToText() {
             textResult += String.fromCharCode(charCode);
         }
         if (textResult.length === 0) throw new Error('Invalid binary input');
-        document.getElementById('binaryContent').innerHTML = textResult;
+        document.getElementById('binaryContent').textContent = textResult;
         showElement('binaryResult'); hideElement('binaryError');
         showToast('🔓 Decoded from Binary!');
     } catch (error) {
@@ -984,7 +966,7 @@ function textToAscii() {
         for (let i = 0; i < text.length; i++) {
             asciiResult += text.charCodeAt(i) + ' ';
         }
-        document.getElementById('asciiContent').innerHTML = asciiResult.trim();
+        document.getElementById('asciiContent').textContent = asciiResult.trim();
         showElement('asciiResult'); hideElement('asciiError');
         showToast('🔤 Converted to ASCII!');
     } catch (error) { showError('asciiError', '⚠️ CONVERSION FAILED'); }
@@ -1002,7 +984,7 @@ function asciiToText() {
             textResult += String.fromCharCode(code);
         }
         if (textResult.length === 0) throw new Error('Invalid ASCII input');
-        document.getElementById('asciiContent').innerHTML = textResult;
+        document.getElementById('asciiContent').textContent = textResult;
         showElement('asciiResult'); hideElement('asciiError');
         showToast('🔓 Decoded from ASCII!');
     } catch (error) {
@@ -1019,7 +1001,7 @@ function textToHex() {
         for (let i = 0; i < text.length; i++) {
             hexResult += text.charCodeAt(i).toString(16).padStart(2, '0') + ' ';
         }
-        document.getElementById('hexContent').innerHTML = hexResult.trim().toUpperCase();
+        document.getElementById('hexContent').textContent = hexResult.trim().toUpperCase();
         showElement('hexResult'); hideElement('hexError');
         showToast('🔢 Converted to HEX!');
     } catch (error) { showError('hexError', '⚠️ CONVERSION FAILED'); }
@@ -1039,7 +1021,7 @@ function hexToText() {
             textResult += String.fromCharCode(charCode);
         }
         if (textResult.length === 0) throw new Error('Invalid hex input');
-        document.getElementById('hexContent').innerHTML = textResult;
+        document.getElementById('hexContent').textContent = textResult;
         showElement('hexResult'); hideElement('hexError');
         showToast('🔓 Decoded from HEX!');
     } catch (error) {
@@ -1052,7 +1034,7 @@ function textToURL() {
     const text = document.getElementById('urlTextInput').value;
     if (!text) { showError('urlError', '⚠️ PLEASE ENTER TEXT TO URL ENCODE'); return; }
     try {
-        document.getElementById('urlContent').innerHTML = encodeURIComponent(text);
+        document.getElementById('urlContent').textContent = encodeURIComponent(text);
         showElement('urlResult'); hideElement('urlError');
         showToast('🔗 URL Encoded!');
     } catch (error) { showError('urlError', '⚠️ ENCODING FAILED'); }
@@ -1062,7 +1044,7 @@ function urlToText() {
     const urlInput = document.getElementById('urlInput').value.trim();
     if (!urlInput) { showError('urlError', '⚠️ PLEASE ENTER URL ENCODED TEXT'); return; }
     try {
-        document.getElementById('urlContent').innerHTML = decodeURIComponent(urlInput);
+        document.getElementById('urlContent').textContent = decodeURIComponent(urlInput);
         showElement('urlResult'); hideElement('urlError');
         showToast('🔓 URL Decoded!');
     } catch (error) {
@@ -1079,7 +1061,7 @@ function textToUnicode() {
         for (let i = 0; i < text.length; i++) {
             unicodeResult += '\\u' + text.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
         }
-        document.getElementById('unicodeContent').innerHTML = unicodeResult;
+        document.getElementById('unicodeContent').textContent = unicodeResult;
         showElement('unicodeResult'); hideElement('unicodeError');
         showToast('🌐 Converted to Unicode!');
     } catch (error) { showError('unicodeError', '⚠️ CONVERSION FAILED'); }
@@ -1093,7 +1075,7 @@ function unicodeToText() {
             return String.fromCharCode(parseInt(hex, 16));
         });
         if (textResult === unicodeInput && unicodeInput.includes('\\u')) throw new Error('No valid Unicode escapes');
-        document.getElementById('unicodeContent').innerHTML = textResult;
+        document.getElementById('unicodeContent').textContent = textResult;
         showElement('unicodeResult'); hideElement('unicodeError');
         showToast('🔓 Decoded from Unicode!');
     } catch (error) {
@@ -1138,7 +1120,7 @@ function textToMorse() {
             }
         }
         if (morseResult.trim().length === 0) throw new Error('No convertible characters');
-        document.getElementById('morseContent').innerHTML = morseResult.trim();
+        document.getElementById('morseContent').textContent = morseResult.trim();
         showElement('morseResult'); hideElement('morseError');
         showToast('📡 Converted to Morse!');
     } catch (error) {
@@ -1161,7 +1143,7 @@ function morseToText() {
             }
         }
         if (textResult.length === 0) throw new Error('Invalid Morse code');
-        document.getElementById('morseContent').innerHTML = textResult;
+        document.getElementById('morseContent').textContent = textResult;
         showElement('morseResult'); hideElement('morseError');
         showToast('🔓 Decoded from Morse!');
     } catch (error) {
@@ -1181,7 +1163,7 @@ function textToRot13() {
     const text = document.getElementById('rot13TextInput').value;
     if (!text) { showError('rot13Error', '⚠️ PLEASE ENTER TEXT TO ENCODE WITH ROT13'); return; }
     try {
-        document.getElementById('rot13Content').innerHTML = rot13(text);
+        document.getElementById('rot13Content').textContent = rot13(text);
         showElement('rot13Result'); hideElement('rot13Error');
         showToast('🔄 Encoded with ROT13!');
     } catch (error) { showError('rot13Error', '⚠️ ENCODING FAILED'); }
@@ -1191,7 +1173,7 @@ function rot13ToText() {
     const rot13Input = document.getElementById('rot13Input').value;
     if (!rot13Input) { showError('rot13Error', '⚠️ PLEASE ENTER ROT13 TEXT TO DECODE'); return; }
     try {
-        document.getElementById('rot13Content').innerHTML = rot13(rot13Input);
+        document.getElementById('rot13Content').textContent = rot13(rot13Input);
         showElement('rot13Result'); hideElement('rot13Error');
         showToast('🔓 Decoded from ROT13!');
     } catch (error) { showError('rot13Error', '⚠️ DECODING FAILED'); }
@@ -1206,7 +1188,7 @@ function textToOctal() {
         for (let i = 0; i < text.length; i++) {
             octalResult += text.charCodeAt(i).toString(8).padStart(3, '0') + ' ';
         }
-        document.getElementById('octalContent').innerHTML = octalResult.trim();
+        document.getElementById('octalContent').textContent = octalResult.trim();
         showElement('octalResult'); hideElement('octalError');
         showToast('🔢 Converted to Octal!');
     } catch (error) { showError('octalError', '⚠️ CONVERSION FAILED'); }
@@ -1226,7 +1208,7 @@ function octalToText() {
             textResult += String.fromCharCode(charCode);
         }
         if (textResult.length === 0) throw new Error('Invalid octal input');
-        document.getElementById('octalContent').innerHTML = textResult;
+        document.getElementById('octalContent').textContent = textResult;
         showElement('octalResult'); hideElement('octalError');
         showToast('🔓 Decoded from Octal!');
     } catch (error) {
@@ -1246,7 +1228,7 @@ function textToAtbash() {
     const text = document.getElementById('atbashTextInput').value;
     if (!text) { showError('atbashError', '⚠️ PLEASE ENTER TEXT TO ENCODE WITH ATBASH'); return; }
     try {
-        document.getElementById('atbashContent').innerHTML = atbash(text);
+        document.getElementById('atbashContent').textContent = atbash(text);
         showElement('atbashResult'); hideElement('atbashError');
         showToast('🔄 Encoded with Atbash!');
     } catch (error) { showError('atbashError', '⚠️ ENCODING FAILED'); }
@@ -1256,7 +1238,7 @@ function atbashToText() {
     const atbashInput = document.getElementById('atbashInput').value;
     if (!atbashInput) { showError('atbashError', '⚠️ PLEASE ENTER ATBASH TEXT TO DECODE'); return; }
     try {
-        document.getElementById('atbashContent').innerHTML = atbash(atbashInput);
+        document.getElementById('atbashContent').textContent = atbash(atbashInput);
         showElement('atbashResult'); hideElement('atbashError');
         showToast('🔓 Decoded from Atbash!');
     } catch (error) { showError('atbashError', '⚠️ DECODING FAILED'); }
@@ -1282,8 +1264,8 @@ function getPasswordToolHTML() {
         <div class="input-group">
             <label><i class="fas fa-key"></i> ENTER PASSWORD :</label>
             <input type="password" id="passwordInput" class="input-field" placeholder="Enter your password...">
-            <button class="btn-secondary" style="margin-top: 5px;" onclick="togglePasswordVisibility()">
-                <i class="fas fa-eye"></i> SHOW/HIDE
+            <button class="btn-secondary" style="margin-top: 8px; width: 100%;" onclick="togglePasswordVisibility()">
+                <i class="fas fa-eye"></i> SHOW / HIDE PASSWORD
             </button>
         </div>
         
@@ -1297,8 +1279,8 @@ function getPasswordToolHTML() {
         
         <div id="passwordError" class="error-message" style="display: none;"></div>
         
-        <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-            <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+        <div class="developer-credit">
+            <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
         </div>
     `;
 }
@@ -1325,8 +1307,8 @@ function getQRCodeToolHTML() {
         
         <div id="qrResult" class="result-box" style="display: none; text-align: center;">
             <div id="qrImageContainer"></div>
-            <div style="display: flex; gap: 10px; margin-top: 15px;">
-                <button class="btn-secondary" onclick="downloadQRCode()" style="flex: 1;">
+            <div style="margin-top: 15px;">
+                <button class="btn-secondary" onclick="downloadQRCode()" style="width: 100%;">
                     <i class="fas fa-download"></i> DOWNLOAD PNG
                 </button>
             </div>
@@ -1334,32 +1316,498 @@ function getQRCodeToolHTML() {
         
         <div id="qrError" class="error-message" style="display: none;"></div>
         
-        <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-            <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+        <div class="developer-credit">
+            <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
         </div>
     `;
+}
+
+// ==================== CV BUILDER TOOL ====================
+function getCVToolHTML() {
+    return `
+        <div class="tool-header">
+            <div class="tool-icon">📄</div>
+            <div class="tool-title">
+                <h2>RESPONSIVE CV BUILDER</h2>
+                <p>>_ Live A4 CV Editor with PNG & PDF Export</p>
+            </div>
+        </div>
+
+        <div class="cv-builder-wrapper">
+            <div class="cv-app-shell">
+                <aside class="cv-editor-panel" id="cv-editor-panel">
+                    <div class="cv-editor-header">
+                        <div class="cv-title-wrap">
+                            <span class="cv-live-dot" title="Live Sync Active"></span>
+                            <h3>CV Builder</h3>
+                        </div>
+
+                        <div class="cv-header-controls">
+                            <button
+                                type="button"
+                                class="cv-theme-switch"
+                                onclick="toggleDarkMode()"
+                                aria-label="Switch between Frontend Light Mode and Backend Dark Mode"
+                            >
+                                <span class="cv-theme-pill"></span>
+                                <span class="cv-theme-option" data-mode="light">☀ Light</span>
+                                <span class="cv-theme-option" data-mode="dark">&lt;/&gt; Dark</span>
+                            </button>
+
+                            <button type="button" class="cv-toggle-editor-btn" id="cv-toggle-editor-btn" onclick="toggleCVEditor()">
+                                Hide Form
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="cv-action-bar">
+                        <button type="button" class="cv-btn cv-btn-img" onclick="downloadCVAsImage()">Download Image (PNG)</button>
+                        <button type="button" class="cv-btn cv-btn-pdf" onclick="downloadCVAsPDF()">Save as PDF</button>
+                    </div>
+
+                    <div class="cv-editor-body">
+                        <div class="cv-form-group-title">Profile Photo &amp; Header</div>
+                        <div class="cv-field">
+                            <label for="cv-in-photo">Upload Profile Picture</label>
+                            <input type="file" id="cv-in-photo" accept="image/*" />
+                        </div>
+                        <div class="cv-field">
+                            <label for="cv-in-name">Full Name</label>
+                            <input type="text" id="cv-in-name" value="SRENG SOTHEAROTH" />
+                        </div>
+                        <div class="cv-field">
+                            <label for="cv-in-position">Position Applied For</label>
+                            <input type="text" id="cv-in-position" value="Customer Service" />
+                        </div>
+
+                        <div class="cv-form-group-title">Contact Information</div>
+                        <div class="cv-form-grid-2">
+                            <div class="cv-field">
+                                <label for="cv-in-phone">Phone Number</label>
+                                <input type="text" id="cv-in-phone" value="088 92 94 543" />
+                            </div>
+                            <div class="cv-field">
+                                <label for="cv-in-telegram">Telegram / Secondary</label>
+                                <input type="text" id="cv-in-telegram" value="088 92 94 543" />
+                            </div>
+                        </div>
+                        <div class="cv-field">
+                            <label for="cv-in-address">Current Address</label>
+                            <textarea id="cv-in-address">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</textarea>
+                        </div>
+
+                        <div class="cv-form-group-title">About Me</div>
+                        <div class="cv-field">
+                            <textarea id="cv-in-about">I am a person who is honest, hardworking, punctual, and responsible. I have the ability to work well in a team with care and complete tasks effectively. I also have the ability to work well with customers in order to contribute to achieving the company's development goals.</textarea>
+                        </div>
+
+                        <div class="cv-form-group-title">Personal Data</div>
+                        <div class="cv-form-grid-2">
+                            <div class="cv-field">
+                                <label for="cv-in-gender">Gender</label>
+                                <input type="text" id="cv-in-gender" value="Female" />
+                            </div>
+                            <div class="cv-field">
+                                <label for="cv-in-nationality">Nationality</label>
+                                <input type="text" id="cv-in-nationality" value="Cambodian" />
+                            </div>
+                            <div class="cv-field">
+                                <label for="cv-in-dob">Date of Birth</label>
+                                <input type="text" id="cv-in-dob" value="01-04-2007" />
+                            </div>
+                            <div class="cv-field">
+                                <label for="cv-in-marital">Marital Status</label>
+                                <input type="text" id="cv-in-marital" value="Single" />
+                            </div>
+                        </div>
+                        <div class="cv-field">
+                            <label for="cv-in-health">Health</label>
+                            <input type="text" id="cv-in-health" value="Good" />
+                        </div>
+                        <div class="cv-field">
+                            <label for="cv-in-pob">Place of Birth</label>
+                            <textarea id="cv-in-pob">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</textarea>
+                        </div>
+
+                        <div class="cv-form-group-title">Education (One per line: Year | School)</div>
+                        <div class="cv-field">
+                            <textarea id="cv-in-education">2024 - Present | Studying at Royal University of Phnom Penh.
+2022 - 2024 | Studied at Hun Sen Chnuor high school.
+2019 - 2021 | Studied at Tuol Vihear college.
+2013 - 2018 | Studied at Tuol Vihear primary school.</textarea>
+                            <div class="cv-hint">Format: Period | Description</div>
+                        </div>
+
+                        <div class="cv-form-group-title">Work Experience (One per line: Year | Role)</div>
+                        <div class="cv-field">
+                            <textarea id="cv-in-experience">2025 - Present | Service Order</textarea>
+                            <div class="cv-hint">Format: Period | Description</div>
+                        </div>
+
+                        <div class="cv-form-group-title">Languages (One per line: Language | Level)</div>
+                        <div class="cv-field">
+                            <textarea id="cv-in-languages">Khmer | Native
+English | Good (Reading, Listening, Speaking, and Writing)</textarea>
+                        </div>
+
+                        <div class="cv-form-group-title">Computer Skills (One per line)</div>
+                        <div class="cv-field">
+                            <textarea id="cv-in-computer">Microsoft Word, Excel, PowerPoint
+MS Outlook
+Internet and Email</textarea>
+                        </div>
+
+                        <div class="cv-form-group-title">Key Skills (One per line)</div>
+                        <div class="cv-field">
+                            <textarea id="cv-in-skills">Communication
+Motivated attitude
+Administrative
+Attention to Details
+Teamwork</textarea>
+                        </div>
+
+                        <div class="cv-form-group-title">Interests (One per line)</div>
+                        <div class="cv-field">
+                            <textarea id="cv-in-interests">Reading book.
+Reading newspaper.
+Watch news.
+Travelling.</textarea>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="cv-preview-area" id="cv-preview-area">
+                    <div class="cv-scale-wrapper" id="cv-scale-wrapper">
+                        <div class="cv-container" id="cv-document">
+                            <div class="cv-sidebar">
+                                <div class="cv-photo-wrap">
+                                    <img
+                                        id="cv-out-photo"
+                                        src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 24 24' fill='%23ffffff'><path d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/></svg>"
+                                        alt="Profile Photo"
+                                    />
+                                </div>
+
+                                <div class="cv-side-section">
+                                    <div class="cv-side-title">CONTACT</div>
+
+                                    <div class="cv-contact-item">
+                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+                                        </svg>
+                                        <span id="cv-out-phone">088 92 94 543</span>
+                                    </div>
+
+                                    <div class="cv-contact-item">
+                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/>
+                                        </svg>
+                                        <span id="cv-out-telegram">088 92 94 543</span>
+                                    </div>
+
+                                    <div class="cv-contact-item">
+                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1114.5 9 2.5 2.5 0 0112 11.5z"/>
+                                        </svg>
+                                        <span>Current Address: <span id="cv-out-address">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</span></span>
+                                    </div>
+                                </div>
+
+                                <div class="cv-side-section">
+                                    <div class="cv-side-title left-align">LANGUAGES</div>
+                                    <div id="cv-out-languages"></div>
+                                </div>
+
+                                <div class="cv-side-section">
+                                    <div class="cv-side-title left-align">COMPUTER SKILLS</div>
+                                    <ul class="cv-side-list" id="cv-out-computer"></ul>
+                                </div>
+
+                                <div class="cv-side-section">
+                                    <div class="cv-side-title left-align">Key Skills</div>
+                                    <ul class="cv-side-list" id="cv-out-skills"></ul>
+                                </div>
+                            </div>
+
+                            <div class="cv-main">
+                                <div class="cv-header">
+                                    <h1 class="cv-name" id="cv-out-name">SRENG SOTHEAROTH</h1>
+                                    <p class="cv-apply-for">Apply for: <span id="cv-out-position">Customer Service</span></p>
+                                </div>
+
+                                <div class="cv-section">
+                                    <h2 class="cv-section-heading">ABOUT ME</h2>
+                                    <p class="cv-about-text" id="cv-out-about"></p>
+                                </div>
+
+                                <div class="cv-section">
+                                    <h2 class="cv-section-heading">PERSONAL DATA</h2>
+                                    <table class="cv-personal-table">
+                                        <tr>
+                                            <td class="label">Name</td>
+                                            <td class="value">: <span id="cv-out-pd-name">SRENG SOTHEAROTH</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Gender</td>
+                                            <td class="value">: <span id="cv-out-gender">Female</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Nationality</td>
+                                            <td class="value">: <span id="cv-out-nationality">Cambodian</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Date of Birth</td>
+                                            <td class="value">: <span id="cv-out-dob">01-04-2007</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Place of Birth</td>
+                                            <td class="value">: <span id="cv-out-pob">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Marital Status</td>
+                                            <td class="value">: <span id="cv-out-marital">Single</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Health</td>
+                                            <td class="value">: <span id="cv-out-health">Good</span></td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <div class="cv-section">
+                                    <h2 class="cv-section-heading">EDUCATION</h2>
+                                    <table class="cv-timeline-table" id="cv-out-education"></table>
+                                </div>
+
+                                <div class="cv-section">
+                                    <h2 class="cv-section-heading">WORK EXPERIENCE</h2>
+                                    <table class="cv-timeline-table" id="cv-out-experience"></table>
+                                </div>
+
+                                <div class="cv-section">
+                                    <h2 class="cv-section-heading">INTERESTS</h2>
+                                    <ul class="cv-interests-list" id="cv-out-interests"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="developer-credit">
+            <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
+        </div>
+    `;
+}
+
+function initCVBuilder() {
+    const photoInput = document.getElementById('cv-in-photo');
+    if (!photoInput) return;
+
+    photoInput.addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            document.getElementById('cv-out-photo').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    bindCVText('cv-in-name', ['cv-out-name', 'cv-out-pd-name']);
+    bindCVText('cv-in-position', ['cv-out-position']);
+    bindCVText('cv-in-phone', ['cv-out-phone']);
+    bindCVText('cv-in-telegram', ['cv-out-telegram']);
+    bindCVText('cv-in-address', ['cv-out-address']);
+    bindCVText('cv-in-about', ['cv-out-about']);
+    bindCVText('cv-in-gender', ['cv-out-gender']);
+    bindCVText('cv-in-nationality', ['cv-out-nationality']);
+    bindCVText('cv-in-dob', ['cv-out-dob']);
+    bindCVText('cv-in-pob', ['cv-out-pob']);
+    bindCVText('cv-in-marital', ['cv-out-marital']);
+    bindCVText('cv-in-health', ['cv-out-health']);
+
+    bindCVTimeline('cv-in-education', 'cv-out-education');
+    bindCVTimeline('cv-in-experience', 'cv-out-experience');
+    bindCVLanguages('cv-in-languages', 'cv-out-languages');
+    bindCVList('cv-in-computer', 'cv-out-computer');
+    bindCVList('cv-in-skills', 'cv-out-skills');
+    bindCVList('cv-in-interests', 'cv-out-interests');
+
+    setTimeout(updatePreviewScale, 60);
+}
+
+function updatePreviewScale() {
+    const wrapper = document.getElementById('cv-scale-wrapper');
+    const cv = document.getElementById('cv-document');
+    const previewArea = document.getElementById('cv-preview-area');
+    if (!wrapper || !cv || !previewArea) return;
+
+    wrapper.style.transform = 'scale(1)';
+    wrapper.style.marginBottom = '0px';
+
+    const availableWidth = previewArea.clientWidth - 16;
+    const cvWidth = cv.offsetWidth;
+    const cvHeight = cv.offsetHeight;
+
+    if (availableWidth > 0 && availableWidth < cvWidth) {
+        const scale = Math.max(0.28, availableWidth / cvWidth);
+        wrapper.style.transform = `scale(${scale})`;
+        wrapper.style.marginBottom = `${(cvHeight * scale) - cvHeight}px`;
+    }
+}
+
+function toggleCVEditor() {
+    const panel = document.getElementById('cv-editor-panel');
+    const btn = document.getElementById('cv-toggle-editor-btn');
+    if (!panel || !btn) return;
+    panel.classList.toggle('collapsed');
+    btn.textContent = panel.classList.contains('collapsed') ? 'Show Form' : 'Hide Form';
+    setTimeout(updatePreviewScale, 50);
+}
+
+function bindCVText(inputId, outputIds) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const update = () => {
+        outputIds.forEach((id) => {
+            const out = document.getElementById(id);
+            if (out) out.textContent = input.value;
+        });
+        updatePreviewScale();
+    };
+    input.addEventListener('input', update);
+    update();
+}
+
+function bindCVList(inputId, outputId) {
+    const input = document.getElementById(inputId);
+    const output = document.getElementById(outputId);
+    if (!input || !output) return;
+    const update = () => {
+        output.innerHTML = '';
+        const lines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line) => {
+            const li = document.createElement('li');
+            li.textContent = line;
+            output.appendChild(li);
+        });
+        updatePreviewScale();
+    };
+    input.addEventListener('input', update);
+    update();
+}
+
+function bindCVTimeline(inputId, outputId) {
+    const input = document.getElementById(inputId);
+    const output = document.getElementById(outputId);
+    if (!input || !output) return;
+    const update = () => {
+        output.innerHTML = '';
+        const lines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line) => {
+            const parts = line.split('|');
+            const period = (parts[0] || '').trim();
+            const detail = (parts.slice(1).join('|') || '').trim();
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td class="period">${escapeCVHtml(period)}</td><td class="detail">: ${escapeCVHtml(detail)}</td>`;
+            output.appendChild(tr);
+        });
+        updatePreviewScale();
+    };
+    input.addEventListener('input', update);
+    update();
+}
+
+function bindCVLanguages(inputId, outputId) {
+    const input = document.getElementById(inputId);
+    const output = document.getElementById(outputId);
+    if (!input || !output) return;
+    const update = () => {
+        output.innerHTML = '';
+        const lines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line) => {
+            const parts = line.split('|');
+            const lang = (parts[0] || '').trim();
+            const level = (parts.slice(1).join('|') || '').trim();
+            const div = document.createElement('div');
+            div.className = 'cv-lang-row';
+            div.innerHTML = `<span>${escapeCVHtml(lang)}</span><span>: ${escapeCVHtml(level)}</span>`;
+            output.appendChild(div);
+        });
+        updatePreviewScale();
+    };
+    input.addEventListener('input', update);
+    update();
+}
+
+function escapeCVHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function downloadCVAsImage() {
+    if (typeof html2canvas === 'undefined') {
+        showToast('⚠️ Image exporter is still loading. Please try again.');
+        return;
+    }
+    const wrapper = document.getElementById('cv-scale-wrapper');
+    const cvElement = document.getElementById('cv-document');
+    const rawName = document.getElementById('cv-in-name').value.trim() || 'CV';
+    const fileName = rawName.replace(/\s+/g, '_') + '_CV.png';
+
+    const prevTransform = wrapper.style.transform;
+    const prevMargin = wrapper.style.marginBottom;
+    wrapper.style.transform = 'scale(1)';
+    wrapper.style.marginBottom = '0px';
+
+    html2canvas(cvElement, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff'
+    })
+        .then((canvas) => {
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('📸 CV downloaded as PNG!');
+        })
+        .finally(() => {
+            wrapper.style.transform = prevTransform;
+            wrapper.style.marginBottom = prevMargin;
+            updatePreviewScale();
+        });
+}
+
+function downloadCVAsPDF() {
+    const rawName = document.getElementById('cv-in-name').value.trim() || 'CV';
+    const originalTitle = document.title;
+    document.title = rawName + ' - CV';
+    window.print();
+    document.title = originalTitle;
 }
 
 // ==================== DARK MODE FUNCTIONS ====================
 function toggleDarkMode() {
     const body = document.body;
     const toggleBtn = document.getElementById('darkModeToggle');
-    const icon = toggleBtn.querySelector('i');
-    const text = toggleBtn.querySelector('.toggle-text');
     
-    toggleBtn.classList.add('rotating');
-    setTimeout(() => { toggleBtn.classList.remove('rotating'); }, 500);
+    if (toggleBtn) {
+        toggleBtn.classList.add('rotating');
+        setTimeout(() => { toggleBtn.classList.remove('rotating'); }, 500);
+    }
     
     if (body.classList.contains('dark-mode')) {
         body.classList.remove('dark-mode');
-        icon.className = 'fas fa-moon';
-        text.textContent = 'DARK';
+        updateToggleButton(false);
         localStorage.setItem('darkMode', 'disabled');
         showToast('🌞 Light Mode Activated');
     } else {
         body.classList.add('dark-mode');
-        icon.className = 'fas fa-sun';
-        text.textContent = 'LIGHT';
+        updateToggleButton(true);
         localStorage.setItem('darkMode', 'enabled');
         showToast('🌙 Dark Mode Activated');
     }
@@ -1402,6 +1850,65 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ==================== IP LOOKUP FUNCTIONS ====================
+function renderIPResultHTML(ipObj) {
+    return `
+        <div class="info-section-panel">
+            <div class="info-section-header">
+                <i class="fas fa-satellite-dish" style="font-size: 22px;"></i>
+                <span>IP INFORMATION</span>
+            </div>
+            <div class="ip-info-grid">
+                <div class="ip-info-card">
+                    <div class="ip-info-label"><i class="fas fa-globe"></i> IP Address:</div>
+                    <div class="ip-info-value">${ipObj.ip}</div>
+                </div>
+                <div class="ip-info-card">
+                    <div class="ip-info-label"><i class="fas fa-map-marker-alt"></i> Country:</div>
+                    <div class="ip-info-value">${ipObj.country}</div>
+                </div>
+                <div class="ip-info-card">
+                    <div class="ip-info-label"><i class="fas fa-map"></i> Region:</div>
+                    <div class="ip-info-value">${ipObj.region}</div>
+                </div>
+                <div class="ip-info-card">
+                    <div class="ip-info-label"><i class="fas fa-city"></i> City:</div>
+                    <div class="ip-info-value">${ipObj.city}</div>
+                </div>
+                <div class="ip-info-card full-span">
+                    <div class="ip-info-label"><i class="fas fa-wifi"></i> ISP:</div>
+                    <div class="ip-info-value">${ipObj.isp}</div>
+                </div>
+                <div class="ip-info-card full-span">
+                    <div class="ip-info-label"><i class="fas fa-building"></i> Organization:</div>
+                    <div class="ip-info-value">${ipObj.org}</div>
+                </div>
+                <div class="ip-info-card">
+                    <div class="ip-info-label"><i class="fas fa-clock"></i> Timezone:</div>
+                    <div class="ip-info-value">${ipObj.timezone}</div>
+                </div>
+                <div class="ip-info-card">
+                    <div class="ip-info-label"><i class="fas fa-map-pin"></i> Coordinates:</div>
+                    <div class="ip-info-value">${ipObj.coords}</div>
+                </div>
+            </div>
+        </div>
+        <div class="info-section-panel">
+            <div class="info-section-header">
+                <i class="fas fa-lightbulb" style="color: #fbbf24;"></i>
+                <span>IP SUMMARY:</span>
+            </div>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>🌍 Located in ${ipObj.country}</li>
+                <li>📡 ISP: ${ipObj.isp}</li>
+                <li>🔒 ${ipObj.extra}</li>
+            </ul>
+        </div>
+        <div class="developer-credit">
+            <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
+        </div>
+    `;
+}
+
 async function lookupIP() {
     const ip = document.getElementById('ipInput').value.trim();
     if (!ip) { showError('ipError', '⚠️ PLEASE ENTER IP ADDRESS'); return; }
@@ -1419,71 +1926,17 @@ async function lookupIP() {
 
         if (ipData.status !== 'success') throw new Error('Invalid IP Address');
 
-        const info = `
-            <div style="background: linear-gradient(135deg, #667eea10, #764ba210); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
-                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                    <i class="fas fa-satellite-dish" style="font-size: 24px; color: #667eea; margin-right: 10px;"></i>
-                    <span style="font-weight: bold; color: #667eea;">IP INFORMATION</span>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                        <i class="fas fa-globe" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">IP Address:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.query}</div>
-                    </div>
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                        <i class="fas fa-map-marker-alt" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">Country:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.country}</div>
-                    </div>
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                        <i class="fas fa-map" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">Region:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.regionName}</div>
-                    </div>
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                        <i class="fas fa-city" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">City:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.city}</div>
-                    </div>
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); grid-column: span 2;">
-                        <i class="fas fa-wifi" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">ISP:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.isp}</div>
-                    </div>
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); grid-column: span 2;">
-                        <i class="fas fa-building" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">Organization:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.org || 'N/A'}</div>
-                    </div>
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                        <i class="fas fa-clock" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">Timezone:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.timezone}</div>
-                    </div>
-                    <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                        <i class="fas fa-map-pin" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666; font-size: 0.9em;">Coordinates:</span>
-                        <div style="font-weight: bold; margin-top: 5px; color: #333;">${ipData.lat}, ${ipData.lon}</div>
-                    </div>
-                </div>
-            </div>
-            <div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 10px;">
-                <div style="display: flex; align-items: center; margin-bottom: 10px;">
-                    <i class="fas fa-lightbulb" style="color: #fbbf24; margin-right: 10px;"></i>
-                    <span style="font-weight: bold; color: #667eea;">IP INFO:</span>
-                </div>
-                <ul style="margin-left: 20px; color: #666; line-height: 1.8;">
-                    <li>🌍 This IP is located in ${ipData.country}</li>
-                    <li>📡 ISP: ${ipData.isp}</li>
-                    <li>🔒 ${ipData.org ? 'Organization: ' + ipData.org : 'No organization data'}</li>
-                </ul>
-            </div>
-            <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-                <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
-            </div>
-        `;
-        document.getElementById('ipInfo').innerHTML = info;
+        document.getElementById('ipInfo').innerHTML = renderIPResultHTML({
+            ip: ipData.query,
+            country: ipData.country,
+            region: ipData.regionName,
+            city: ipData.city,
+            isp: ipData.isp,
+            org: ipData.org || 'N/A',
+            timezone: ipData.timezone,
+            coords: `${ipData.lat}, ${ipData.lon}`,
+            extra: ipData.org ? 'Organization: ' + ipData.org : 'No organization data'
+        });
         showElement('ipResult');
         showLoading('ipLoading', false);
     } catch (error) {
@@ -1492,66 +1945,17 @@ async function lookupIP() {
             const fallbackData = await fallbackResponse.json();
             if (fallbackData.error) throw new Error('Invalid IP');
             
-            const info = `
-                <div style="background: linear-gradient(135deg, #667eea10, #764ba210); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
-                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                        <i class="fas fa-satellite-dish" style="font-size: 24px; color: #667eea; margin-right: 10px;"></i>
-                        <span style="font-weight: bold; color: #667eea;">IP INFORMATION</span>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-                        <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                            <i class="fas fa-globe" style="color: #667eea; margin-right: 8px;"></i>
-                            <span style="color: #666; font-size: 0.9em;">IP Address:</span>
-                            <div style="font-weight: bold; margin-top: 5px; color: #333;">${fallbackData.ip}</div>
-                        </div>
-                        <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                            <i class="fas fa-map-marker-alt" style="color: #667eea; margin-right: 8px;"></i>
-                            <span style="color: #666; font-size: 0.9em;">Country:</span>
-                            <div style="font-weight: bold; margin-top: 5px; color: #333;">${fallbackData.country_name}</div>
-                        </div>
-                        <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                            <i class="fas fa-map" style="color: #667eea; margin-right: 8px;"></i>
-                            <span style="color: #666; font-size: 0.9em;">Region:</span>
-                            <div style="font-weight: bold; margin-top: 5px; color: #333;">${fallbackData.region}</div>
-                        </div>
-                        <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                            <i class="fas fa-city" style="color: #667eea; margin-right: 8px;"></i>
-                            <span style="color: #666; font-size: 0.9em;">City:</span>
-                            <div style="font-weight: bold; margin-top: 5px; color: #333;">${fallbackData.city}</div>
-                        </div>
-                        <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); grid-column: span 2;">
-                            <i class="fas fa-building" style="color: #667eea; margin-right: 8px;"></i>
-                            <span style="color: #666; font-size: 0.9em;">Organization:</span>
-                            <div style="font-weight: bold; margin-top: 5px; color: #333;">${fallbackData.org || 'N/A'}</div>
-                        </div>
-                        <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                            <i class="fas fa-clock" style="color: #667eea; margin-right: 8px;"></i>
-                            <span style="color: #666; font-size: 0.9em;">Timezone:</span>
-                            <div style="font-weight: bold; margin-top: 5px; color: #333;">${fallbackData.timezone}</div>
-                        </div>
-                        <div style="background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                            <i class="fas fa-map-pin" style="color: #667eea; margin-right: 8px;"></i>
-                            <span style="color: #666; font-size: 0.9em;">Coordinates:</span>
-                            <div style="font-weight: bold; margin-top: 5px; color: #333;">${fallbackData.latitude}, ${fallbackData.longitude}</div>
-                        </div>
-                    </div>
-                </div>
-                <div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 10px;">
-                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
-                        <i class="fas fa-lightbulb" style="color: #fbbf24; margin-right: 10px;"></i>
-                        <span style="font-weight: bold; color: #667eea;">IP INFO:</span>
-                    </div>
-                    <ul style="margin-left: 20px; color: #666; line-height: 1.8;">
-                        <li>🌍 This IP is located in ${fallbackData.country_name}</li>
-                        <li>📡 ISP: ${fallbackData.org || 'Unknown'}</li>
-                        <li>🔒 Currency: ${fallbackData.currency || 'N/A'}</li>
-                    </ul>
-                </div>
-                <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-                    <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
-                </div>
-            `;
-            document.getElementById('ipInfo').innerHTML = info;
+            document.getElementById('ipInfo').innerHTML = renderIPResultHTML({
+                ip: fallbackData.ip,
+                country: fallbackData.country_name,
+                region: fallbackData.region,
+                city: fallbackData.city,
+                isp: fallbackData.org || 'Unknown',
+                org: fallbackData.org || 'N/A',
+                timezone: fallbackData.timezone,
+                coords: `${fallbackData.latitude}, ${fallbackData.longitude}`,
+                extra: `Currency: ${fallbackData.currency || 'N/A'}`
+            });
             showElement('ipResult');
         } catch (fallbackError) {
             showError('ipError', '⚠️ CANNOT FETCH IP INFORMATION. PLEASE TRY AGAIN.');
@@ -1583,10 +1987,10 @@ function generateAccounts(amount) {
 
     setTimeout(() => {
         let html = `
-            <div style="background: linear-gradient(135deg, #667eea10, #764ba210); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
-                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                    <i class="fas fa-envelope-open-text" style="font-size: 24px; color: #667eea; margin-right: 10px;"></i>
-                    <span style="font-weight: bold; color: #667eea;">GENERATED ACCOUNTS</span>
+            <div class="info-section-panel">
+                <div class="info-section-header">
+                    <i class="fas fa-envelope-open-text" style="font-size: 22px;"></i>
+                    <span>GENERATED ACCOUNTS</span>
                 </div>
                 <div class="account-stats">
                     <span><i class="fas fa-envelope"></i> ${amount} ACCOUNTS</span>
@@ -1600,20 +2004,20 @@ function generateAccounts(amount) {
             html += `
                 <div class="account-item">
                     <div class="account-number">
-                        <i class="fas fa-hashtag" style="color: #667eea;"></i>
-                        <span style="font-weight: bold;">ACCOUNT #${i + 1}</span>
+                        <i class="fas fa-hashtag"></i>
+                        <span>ACCOUNT #${i + 1}</span>
                     </div>
                     <div class="account-email">
                         <i class="fas fa-envelope" style="color: #10b981;"></i>
                         <span>${email}</span>
-                        <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyToClipboard('${email}')">
+                        <button class="btn-secondary" onclick="copyToClipboard('${email}')" aria-label="Copy Email">
                             <i class="fas fa-copy"></i>
                         </button>
                     </div>
                     <div class="account-password">
                         <i class="fas fa-lock" style="color: #f59e0b;"></i>
                         <span>${password}</span>
-                        <button class="btn-secondary" style="margin-left: auto; padding: 5px 10px;" onclick="copyToClipboard('${password}')">
+                        <button class="btn-secondary" onclick="copyToClipboard('${password}')" aria-label="Copy Password">
                             <i class="fas fa-copy"></i>
                         </button>
                     </div>
@@ -1621,24 +2025,24 @@ function generateAccounts(amount) {
             `;
         }
         html += `
-                <div style="display: flex; gap: 10px; margin-top: 15px;">
-                    <button class="btn-secondary" style="flex: 1;" onclick="copyAllAccounts()">
+                <div class="tool-action-row equal" style="margin-top: 15px; margin-bottom: 0;">
+                    <button class="btn-secondary" onclick="copyAllAccounts()">
                         <i class="fas fa-copy"></i> COPY ALL
                     </button>
-                    <button class="btn-secondary" style="flex: 1;" onclick="exportAccounts()">
+                    <button class="btn-secondary" onclick="exportAccounts()">
                         <i class="fas fa-download"></i> EXPORT TXT
                     </button>
                 </div>
             </div>
-            <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-                <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+            <div class="developer-credit">
+                <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
             </div>
         `;
         document.getElementById('accountsList').innerHTML = html;
         showElement('gmailResult');
         showLoading('gmailLoading', false);
         showToast(`✅ ${amount} accounts generated successfully!`);
-    }, 500);
+    }, 350);
 }
 
 function generateEmail() {
@@ -1647,12 +2051,9 @@ function generateEmail() {
     const numbers = Math.floor(Math.random() * 9000) + 1000;
     const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
     const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
-    const useNumber = Math.random() > 0.5;
-    if (useNumber) {
-        return `${firstName}.${lastName}${numbers}@gmail.com`;
-    } else {
-        return `${firstName}${lastName}${Math.floor(Math.random() * 100)}@gmail.com`;
-    }
+    return Math.random() > 0.5
+        ? `${firstName}.${lastName}${numbers}@gmail.com`
+        : `${firstName}${lastName}${Math.floor(Math.random() * 100)}@gmail.com`;
 }
 
 function generatePassword(length = 12) {
@@ -1668,22 +2069,22 @@ function generateStrongPassword() {
     const password = generatePassword(24);
     accounts = [{email: 'STRONG PASSWORD', password: password}];
     const html = `
-        <div style="background: linear-gradient(135deg, #667eea10, #764ba210); padding: 15px; border-radius: 10px;">
-            <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                <i class="fas fa-key" style="font-size: 24px; color: #667eea; margin-right: 10px;"></i>
-                <span style="font-weight: bold; color: #667eea;">STRONG PASSWORD</span>
+        <div class="info-section-panel">
+            <div class="info-section-header">
+                <i class="fas fa-key" style="font-size: 22px;"></i>
+                <span>STRONG PASSWORD</span>
             </div>
-            <div style="background: white; padding: 20px; border-radius: 8px; text-align: center;">
+            <div class="single-gen-card">
                 <i class="fas fa-lock" style="font-size: 32px; color: #10b981; margin-bottom: 10px;"></i>
-                <div style="font-family: monospace; font-size: 1.2em; padding: 15px; background: #f0f3ff; border-radius: 8px; word-break: break-all;">
-                    ${password}
+                <div class="account-password" style="justify-content: center; font-size: 1.1em; padding: 14px; margin-bottom: 12px;">
+                    <span>${password}</span>
                 </div>
-                <button class="btn-secondary" style="margin-top: 10px;" onclick="copyToClipboard('${password}')">
+                <button class="btn-secondary" style="width: 100%;" onclick="copyToClipboard('${password}')">
                     <i class="fas fa-copy"></i> COPY PASSWORD
                 </button>
             </div>
-            <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-                <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+            <div class="developer-credit">
+                <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
             </div>
         </div>
     `;
@@ -1701,22 +2102,22 @@ function generateUsername() {
     const username = prefix + number + suffix;
     accounts = [{email: 'USERNAME', password: username}];
     const html = `
-        <div style="background: linear-gradient(135deg, #667eea10, #764ba210); padding: 15px; border-radius: 10px;">
-            <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                <i class="fas fa-gamepad" style="font-size: 24px; color: #667eea; margin-right: 10px;"></i>
-                <span style="font-weight: bold; color: #667eea;">COOL USERNAME</span>
+        <div class="info-section-panel">
+            <div class="info-section-header">
+                <i class="fas fa-gamepad" style="font-size: 22px;"></i>
+                <span>COOL USERNAME</span>
             </div>
-            <div style="background: white; padding: 20px; border-radius: 8px; text-align: center;">
+            <div class="single-gen-card">
                 <i class="fas fa-user" style="font-size: 32px; color: #764ba2; margin-bottom: 10px;"></i>
-                <div style="font-size: 1.5em; font-weight: bold; color: #333;">
+                <div style="font-size: 1.4em; font-weight: bold; margin-bottom: 12px; word-break: break-all;">
                     ${username}
                 </div>
-                <button class="btn-secondary" style="margin-top: 10px;" onclick="copyToClipboard('${username}')">
+                <button class="btn-secondary" style="width: 100%;" onclick="copyToClipboard('${username}')">
                     <i class="fas fa-copy"></i> COPY USERNAME
                 </button>
             </div>
-            <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-                <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+            <div class="developer-credit">
+                <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
             </div>
         </div>
     `;
@@ -1785,55 +2186,55 @@ function checkLink() {
         try {
             const analysis = analyzeLink(link);
             let resultHTML = `
-                <div style="background: linear-gradient(135deg, #667eea10, #764ba210); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
-                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                        <i class="fas fa-link" style="font-size: 24px; color: #667eea; margin-right: 10px;"></i>
-                        <span style="font-weight: bold; color: #667eea;">URL SCANNED</span>
+                <div class="info-section-panel">
+                    <div class="info-section-header">
+                        <i class="fas fa-link" style="font-size: 20px;"></i>
+                        <span>URL SCANNED</span>
                     </div>
-                    <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); word-break: break-all; margin-bottom: 15px;">
+                    <div class="link-url-card">
                         <i class="fas fa-globe" style="color: #667eea; margin-right: 8px;"></i>
-                        <span style="color: #666;">${link}</span>
+                        <span>${escapeCVHtml(link)}</span>
                     </div>
                 </div>
             `;
             if (analysis.safe) {
                 resultHTML += `
-                    <div style="background: linear-gradient(135deg, #10b98110, #10b98120); padding: 20px; border-radius: 10px; margin-bottom: 15px; text-align: center;">
-                        <i class="fas fa-check-circle" style="font-size: 48px; color: #10b981;"></i>
-                        <h3 style="margin: 10px 0; color: #10b981;">✅ LINK LOOKS SAFE</h3>
-                        <p style="color: #666;">No suspicious patterns detected</p>
+                    <div style="background: linear-gradient(135deg, #10b98115, #10b98125); padding: 20px; border-radius: 12px; margin-bottom: 15px; text-align: center;">
+                        <i class="fas fa-check-circle" style="font-size: 44px; color: #10b981;"></i>
+                        <h3 style="margin: 10px 0 4px; color: #10b981;">✅ LINK LOOKS SAFE</h3>
+                        <p style="opacity: 0.8;">No suspicious patterns detected</p>
                     </div>
                 `;
             } else {
                 resultHTML += `
-                    <div style="background: linear-gradient(135deg, #ef444410, #ef444420); padding: 20px; border-radius: 10px; margin-bottom: 15px; text-align: center;">
-                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #ef4444;"></i>
-                        <h3 style="margin: 10px 0; color: #ef4444;">⚠️ SUSPICIOUS LINK DETECTED</h3>
+                    <div style="background: linear-gradient(135deg, #ef444415, #ef444425); padding: 20px; border-radius: 12px; margin-bottom: 15px; text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 44px; color: #ef4444;"></i>
+                        <h3 style="margin: 10px 0 4px; color: #ef4444;">⚠️ SUSPICIOUS LINK DETECTED</h3>
                     </div>
                 `;
             }
             resultHTML += `
-                <div style="background: linear-gradient(135deg, #667eea10, #764ba210); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
-                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                        <i class="fas fa-exclamation-circle" style="color: #fbbf24; margin-right: 10px;"></i>
-                        <span style="font-weight: bold; color: #667eea;">SCAN RESULTS:</span>
+                <div class="info-section-panel">
+                    <div class="info-section-header">
+                        <i class="fas fa-exclamation-circle" style="color: #fbbf24;"></i>
+                        <span>SCAN RESULTS:</span>
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
             `;
             analysis.warnings.forEach(warning => {
                 const isWarning = warning.includes('⚠️');
                 resultHTML += `
-                    <div style="background: white; padding: 12px; border-radius: 8px; border-left: 4px solid ${isWarning ? '#ef4444' : '#10b981'}; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                        <i class="fas ${isWarning ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="color: ${isWarning ? '#ef4444' : '#10b981'}; margin-right: 8px;"></i>
-                        <span style="color: #666;">${warning}</span>
+                    <div class="link-warning-item" style="border-left: 4px solid ${isWarning ? '#ef4444' : '#10b981'};">
+                        <i class="fas ${isWarning ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="color: ${isWarning ? '#ef4444' : '#10b981'}; margin-top: 3px;"></i>
+                        <span>${warning}</span>
                     </div>
                 `;
             });
             resultHTML += `
                     </div>
                 </div>
-                <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-                    <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+                <div class="developer-credit">
+                    <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
                 </div>
             `;
             document.getElementById('linkInfo').innerHTML = resultHTML;
@@ -1843,7 +2244,7 @@ function checkLink() {
         } finally {
             showLoading('linkLoading', false);
         }
-    }, 800);
+    }, 500);
 }
 
 function analyzeLink(link) {
@@ -1927,7 +2328,6 @@ function generateRepeat() {
     if (count > 1000) {
         showError('repeatError', '⚠️ MAXIMUM LIMIT IS 1000 TIMES ONLY!');
         document.getElementById('repeatCount').value = 1000;
-        count = 1000;
         return;
     }
     showLoading('repeatLoading', true);
@@ -1935,11 +2335,11 @@ function generateRepeat() {
     setTimeout(() => {
         try {
             const startTime = performance.now();
-            let result = '';
-            for (let i = 1; i <= count; i++) { result += `${i}. ${text}\n`; }
+            let lines = [];
+            for (let i = 1; i <= count; i++) { lines.push(`${i}. ${text}`); }
             const endTime = performance.now();
             const timeTaken = ((endTime - startTime) / 1000).toFixed(2);
-            document.getElementById('repeatContent').innerHTML = result.replace(/\n/g, '<br>');
+            document.getElementById('repeatContent').textContent = lines.join('\n');
             document.getElementById('repeatCountDisplay').innerText = count;
             document.getElementById('repeatTimeDisplay').innerText = timeTaken;
             showElement('repeatResult');
@@ -1999,34 +2399,34 @@ function checkPasswordStrength() {
     else { strengthText = 'VERY WEAK'; strengthColor = '#ef4444'; strengthIcon = '❌'; }
     let html = `
         <div style="text-align: center;">
-            <div style="font-size: 48px; margin-bottom: 10px;">${strengthIcon}</div>
-            <h3 style="color: ${strengthColor}; margin-bottom: 15px;">${strengthText}</h3>
-            <div style="background: #e0e0e0; border-radius: 10px; height: 20px; margin-bottom: 20px; overflow: hidden;">
+            <div style="font-size: 44px; margin-bottom: 10px;">${strengthIcon}</div>
+            <h3 style="color: ${strengthColor}; margin-bottom: 14px;">${strengthText}</h3>
+            <div style="background: #e0e0e0; border-radius: 10px; height: 18px; margin-bottom: 18px; overflow: hidden;">
                 <div style="background: ${strengthColor}; width: ${strength}%; height: 100%; transition: width 0.5s ease;"></div>
             </div>
-            <p style="color: #666; margin-bottom: 10px;"><strong>Strength Score:</strong> ${strength}/100</p>
-            <p style="color: #666; margin-bottom: 10px;"><strong>Length:</strong> ${password.length} characters</p>
+            <p style="margin-bottom: 8px;"><strong>Strength Score:</strong> ${strength}/100</p>
+            <p style="margin-bottom: 10px;"><strong>Length:</strong> ${password.length} characters</p>
     `;
     if (feedback.length > 0 && strength < 80) {
         html += `
-            <div style="margin-top: 15px; padding: 10px; background: #fef3c7; border-radius: 8px;">
+            <div style="margin-top: 15px; padding: 12px; background: #fef3c7; border-radius: 10px; text-align: left;">
                 <strong style="color: #92400e;">Tips to improve:</strong>
-                <ul style="margin-top: 10px; margin-left: 20px; color: #666;">
+                <ul style="margin-top: 8px; margin-left: 20px; color: #555;">
                     ${feedback.map(f => `<li>${f}</li>`).join('')}
                 </ul>
             </div>
         `;
     } else if (strength >= 80) {
         html += `
-            <div style="margin-top: 15px; padding: 10px; background: #d1fae5; border-radius: 8px;">
+            <div style="margin-top: 15px; padding: 12px; background: #d1fae5; border-radius: 10px;">
                 <strong style="color: #065f46;">✅ Excellent password!</strong>
-                <p style="margin-top: 5px;">Your password is very secure.</p>
+                <p style="margin-top: 4px; color: #065f46;">Your password is very secure.</p>
             </div>
         `;
     }
     html += `
-            <div class="developer-credit" style="margin-top: 15px; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea10, #764ba210); border-radius: 8px;">
-                <i class="fas fa-crown" style="color: #fbbf24;"></i> DEVELOPED BY <span class="neon-text" style="color: #667eea; font-weight: bold;">@TH3Cen_cee</span>
+            <div class="developer-credit">
+                <i class="fas fa-crown"></i> DEVELOPED BY <span class="neon-text">@TH3Cen_cee</span>
             </div>
         </div>
     `;
@@ -2047,8 +2447,8 @@ function generateQRCode() {
     const qrSize = 256;
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(text)}`;
     const html = `
-        <img src="${qrUrl}" alt="QR Code" style="max-width: 100%; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
-        <p style="margin-top: 10px; color: #666; word-break: break-all;">${text}</p>
+        <img src="${qrUrl}" alt="QR Code" style="max-width: 220px; width: 100%; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.12);">
+        <p style="margin-top: 10px; opacity: 0.8; word-break: break-all;">${escapeCVHtml(text)}</p>
     `;
     document.getElementById('qrImageContainer').innerHTML = html;
     showElement('qrResult');
