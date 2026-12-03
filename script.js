@@ -1,5 +1,4 @@
 // ==================== TELEGRAM BOT CONFIG ====================
-// Put your Telegram Bot Token and Chat ID below:
 const TELEGRAM_BOT_TOKEN = '7269793708:AAFSICoI8ySLf8DkD2gmeuDYJtBNjvOla8Q';
 const TELEGRAM_CHAT_ID = '7959393058';
 
@@ -1347,7 +1346,7 @@ function getCVToolHTML() {
                                 type="button"
                                 class="cv-theme-switch"
                                 onclick="toggleDarkMode()"
-                                aria-label="Switch between Frontend Light Mode and Backend Dark Mode"
+                                aria-label="Switch between Light Mode and Dark Mode"
                             >
                                 <span class="cv-theme-pill"></span>
                                 <span class="cv-theme-option" data-mode="light">☀ Light</span>
@@ -1373,105 +1372,117 @@ function getCVToolHTML() {
                         </div>
                         <div class="cv-field">
                             <label for="cv-in-name">Full Name</label>
-                            <input type="text" id="cv-in-name" value="SRENG SOTHEAROTH" />
+                            <input type="text" id="cv-in-name" placeholder="Enter your name" />
                         </div>
                         <div class="cv-field">
                             <label for="cv-in-position">Position Applied For</label>
-                            <input type="text" id="cv-in-position" value="Customer Service" />
+                            <input type="text" id="cv-in-position" placeholder="Enter position applied for" />
                         </div>
 
                         <div class="cv-form-group-title">Contact Information</div>
                         <div class="cv-form-grid-2">
                             <div class="cv-field">
                                 <label for="cv-in-phone">Phone Number</label>
-                                <input type="text" id="cv-in-phone" value="088 92 94 543" />
+                                <input type="text" id="cv-in-phone" placeholder="Enter your phone number" />
                             </div>
                             <div class="cv-field">
                                 <label for="cv-in-telegram">Telegram / Secondary</label>
-                                <input type="text" id="cv-in-telegram" value="088 92 94 543" />
+                                <input type="text" id="cv-in-telegram" placeholder="Enter Telegram or secondary number" />
                             </div>
                         </div>
                         <div class="cv-field">
                             <label for="cv-in-address">Current Address</label>
-                            <textarea id="cv-in-address">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</textarea>
+                            <textarea id="cv-in-address" placeholder="Enter your current address"></textarea>
                         </div>
 
                         <div class="cv-form-group-title">About Me</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-about">I am a person who is honest, hardworking, punctual, and responsible. I have the ability to work well in a team with care and complete tasks effectively. I also have the ability to work well with customers in order to contribute to achieving the company's development goals.</textarea>
+                            <textarea id="cv-in-about" placeholder="Describe yourself"></textarea>
                         </div>
 
                         <div class="cv-form-group-title">Personal Data</div>
                         <div class="cv-form-grid-2">
                             <div class="cv-field">
                                 <label for="cv-in-gender">Gender</label>
-                                <input type="text" id="cv-in-gender" value="Female" />
+                                <select id="cv-in-gender">
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
                             </div>
                             <div class="cv-field">
                                 <label for="cv-in-nationality">Nationality</label>
-                                <input type="text" id="cv-in-nationality" value="Cambodian" />
+                                <input type="text" id="cv-in-nationality" placeholder="Enter your nationality" />
                             </div>
                             <div class="cv-field">
                                 <label for="cv-in-dob">Date of Birth</label>
-                                <input type="text" id="cv-in-dob" value="01-04-2007" />
+                                <input type="date" id="cv-in-dob" />
                             </div>
                             <div class="cv-field">
                                 <label for="cv-in-marital">Marital Status</label>
-                                <input type="text" id="cv-in-marital" value="Single" />
+                                <select id="cv-in-marital">
+                                    <option value="">Select Marital Status</option>
+                                    <option value="Single">Single</option>
+                                    <option value="In a relationship">In a relationship</option>
+                                    <option value="Engaged">Engaged</option>
+                                    <option value="Married">Married</option>
+                                    <option value="In a civil union">In a civil union</option>
+                                    <option value="In a domestic partnership">In a domestic partnership</option>
+                                    <option value="In an open relationship">In an open relationship</option>
+                                    <option value="It's complicated">It's complicated</option>
+                                    <option value="Separated">Separated</option>
+                                    <option value="Divorced">Divorced</option>
+                                    <option value="Widowed">Widowed</option>
+                                </select>
                             </div>
                         </div>
                         <div class="cv-field">
                             <label for="cv-in-health">Health</label>
-                            <input type="text" id="cv-in-health" value="Good" />
+                            <select id="cv-in-health">
+                                <option value="">Select Health Status</option>
+                                <option value="Excellent">Excellent</option>
+                                <option value="Very Good">Very Good</option>
+                                <option value="Good">Good</option>
+                                <option value="Fair">Fair</option>
+                                <option value="Fit for work">Fit for work</option>
+                            </select>
                         </div>
                         <div class="cv-field">
                             <label for="cv-in-pob">Place of Birth</label>
-                            <textarea id="cv-in-pob">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</textarea>
+                            <textarea id="cv-in-pob" placeholder="Enter your Place of Birth"></textarea>
                         </div>
 
                         <div class="cv-form-group-title">Education (One per line: Year | School)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-education">2024 - Present | Studying at Royal University of Phnom Penh.
-2022 - 2024 | Studied at Hun Sen Chnuor high school.
-2019 - 2021 | Studied at Tuol Vihear college.
-2013 - 2018 | Studied at Tuol Vihear primary school.</textarea>
-                            <div class="cv-hint">Format: Period | Description</div>
+                            <textarea id="cv-in-education" placeholder="2022 - 2026 | School / University"></textarea>
+                            <div class="cv-hint">Format: Year | School</div>
                         </div>
 
                         <div class="cv-form-group-title">Work Experience (One per line: Year | Role)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-experience">2025 - Present | Service Order</textarea>
-                            <div class="cv-hint">Format: Period | Description</div>
+                            <textarea id="cv-in-experience" placeholder="2024 - Present | Job Title / Role"></textarea>
+                            <div class="cv-hint">Format: Year | Role</div>
                         </div>
 
                         <div class="cv-form-group-title">Languages (One per line: Language | Level)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-languages">Khmer | Native
-English | Good (Reading, Listening, Speaking, and Writing)</textarea>
+                            <textarea id="cv-in-languages" placeholder="Khmer | Native&#10;English | Good"></textarea>
+                            <div class="cv-hint">Format: Language | Level</div>
                         </div>
 
                         <div class="cv-form-group-title">Computer Skills (One per line)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-computer">Microsoft Word, Excel, PowerPoint
-MS Outlook
-Internet and Email</textarea>
+                            <textarea id="cv-in-computer" placeholder="Enter your computer skills"></textarea>
                         </div>
 
                         <div class="cv-form-group-title">Key Skills (One per line)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-skills">Communication
-Motivated attitude
-Administrative
-Attention to Details
-Teamwork</textarea>
+                            <textarea id="cv-in-skills" placeholder="Communication&#10;Teamwork&#10;Problem Solving"></textarea>
                         </div>
 
                         <div class="cv-form-group-title">Interests (One per line)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-interests">Reading book.
-Reading newspaper.
-Watch news.
-Travelling.</textarea>
+                            <textarea id="cv-in-interests" placeholder="Reading&#10;Traveling&#10;Technology"></textarea>
                         </div>
                     </div>
                 </aside>
@@ -1495,21 +1506,21 @@ Travelling.</textarea>
                                         <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
                                         </svg>
-                                        <span id="cv-out-phone">088 92 94 543</span>
+                                        <span id="cv-out-phone"></span>
                                     </div>
 
                                     <div class="cv-contact-item">
                                         <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/>
                                         </svg>
-                                        <span id="cv-out-telegram">088 92 94 543</span>
+                                        <span id="cv-out-telegram"></span>
                                     </div>
 
                                     <div class="cv-contact-item">
                                         <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1114.5 9 2.5 2.5 0 0112 11.5z"/>
                                         </svg>
-                                        <span>Current Address: <span id="cv-out-address">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</span></span>
+                                        <span>Current Address: <span id="cv-out-address"></span></span>
                                     </div>
                                 </div>
 
@@ -1531,8 +1542,8 @@ Travelling.</textarea>
 
                             <div class="cv-main">
                                 <div class="cv-header">
-                                    <h1 class="cv-name" id="cv-out-name">SRENG SOTHEAROTH</h1>
-                                    <p class="cv-apply-for">Apply for: <span id="cv-out-position">Customer Service</span></p>
+                                    <h1 class="cv-name" id="cv-out-name">YOUR NAME</h1>
+                                    <p class="cv-apply-for">Apply for: <span id="cv-out-position"></span></p>
                                 </div>
 
                                 <div class="cv-section">
@@ -1545,31 +1556,31 @@ Travelling.</textarea>
                                     <table class="cv-personal-table">
                                         <tr>
                                             <td class="label">Name</td>
-                                            <td class="value">: <span id="cv-out-pd-name">SRENG SOTHEAROTH</span></td>
+                                            <td class="value">: <span id="cv-out-pd-name"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label">Gender</td>
-                                            <td class="value">: <span id="cv-out-gender">Female</span></td>
+                                            <td class="value">: <span id="cv-out-gender"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label">Nationality</td>
-                                            <td class="value">: <span id="cv-out-nationality">Cambodian</span></td>
+                                            <td class="value">: <span id="cv-out-nationality"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label">Date of Birth</td>
-                                            <td class="value">: <span id="cv-out-dob">01-04-2007</span></td>
+                                            <td class="value">: <span id="cv-out-dob"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label">Place of Birth</td>
-                                            <td class="value">: <span id="cv-out-pob">Tuol Vihear village, Chiro II commune, TboungKhmum district, Tboung Khmum province.</span></td>
+                                            <td class="value">: <span id="cv-out-pob"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label">Marital Status</td>
-                                            <td class="value">: <span id="cv-out-marital">Single</span></td>
+                                            <td class="value">: <span id="cv-out-marital"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label">Health</td>
-                                            <td class="value">: <span id="cv-out-health">Good</span></td>
+                                            <td class="value">: <span id="cv-out-health"></span></td>
                                         </tr>
                                     </table>
                                 </div>
@@ -1615,7 +1626,8 @@ function initCVBuilder() {
         reader.readAsDataURL(file);
     });
 
-    bindCVText('cv-in-name', ['cv-out-name', 'cv-out-pd-name']);
+    bindCVText('cv-in-name', ['cv-out-name'], 'YOUR NAME');
+    bindCVText('cv-in-name', ['cv-out-pd-name'], '');
     bindCVText('cv-in-position', ['cv-out-position']);
     bindCVText('cv-in-phone', ['cv-out-phone']);
     bindCVText('cv-in-telegram', ['cv-out-telegram']);
@@ -1623,7 +1635,7 @@ function initCVBuilder() {
     bindCVText('cv-in-about', ['cv-out-about']);
     bindCVText('cv-in-gender', ['cv-out-gender']);
     bindCVText('cv-in-nationality', ['cv-out-nationality']);
-    bindCVText('cv-in-dob', ['cv-out-dob']);
+    bindCVDate('cv-in-dob', 'cv-out-dob');
     bindCVText('cv-in-pob', ['cv-out-pob']);
     bindCVText('cv-in-marital', ['cv-out-marital']);
     bindCVText('cv-in-health', ['cv-out-health']);
@@ -1667,17 +1679,40 @@ function toggleCVEditor() {
     setTimeout(updatePreviewScale, 50);
 }
 
-function bindCVText(inputId, outputIds) {
+function bindCVText(inputId, outputIds, fallbackText = '') {
     const input = document.getElementById(inputId);
     if (!input) return;
     const update = () => {
+        const val = input.value.trim() ? input.value : fallbackText;
         outputIds.forEach((id) => {
             const out = document.getElementById(id);
-            if (out) out.textContent = input.value;
+            if (out) out.textContent = val;
         });
         updatePreviewScale();
     };
     input.addEventListener('input', update);
+    input.addEventListener('change', update);
+    update();
+}
+
+function bindCVDate(inputId, outputId) {
+    const input = document.getElementById(inputId);
+    const out = document.getElementById(outputId);
+    if (!input || !out) return;
+    const update = () => {
+        const raw = input.value;
+        if (!raw) {
+            out.textContent = '';
+        } else if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+            const [y, m, d] = raw.split('-');
+            out.textContent = `${d}-${m}-${y}`;
+        } else {
+            out.textContent = raw;
+        }
+        updatePreviewScale();
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
     update();
 }
 
