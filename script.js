@@ -1380,8 +1380,8 @@ const CV_TRANSLATIONS = {
         hintEducation: 'Format: Year | School',
         secExperience: 'Work Experience (One per line: Year | Role)',
         hintExperience: 'Format: Year | Role',
-        secLanguages: 'Languages (One per line: Language | Level)',
-        hintLanguages: 'Format: Language | Level',
+        secLanguages: 'Languages (One per line)',
+        hintLanguages: 'Example: Khmer : Native (or Khmer | Native)',
         secComputer: 'Computer Skills (One per line)',
         phComputer: 'Enter your computer skills',
         secSkills: 'Key Skills (One per line)',
@@ -1459,8 +1459,8 @@ const CV_TRANSLATIONS = {
         hintEducation: 'ទម្រង់៖ ឆ្នាំ | ឈ្មោះសាលា ឬសាកលវិទ្យាល័យ',
         secExperience: 'បទពិសោធន៍ការងារ (មួយជួរក្នុងមួយបន្ទាត់៖ ឆ្នាំ | តួនាទី)',
         hintExperience: 'ទម្រង់៖ ឆ្នាំ | តួនាទីការងារ',
-        secLanguages: 'ភាសា (មួយជួរក្នុងមួយបន្ទាត់៖ ភាសា | កម្រិត)',
-        hintLanguages: 'ទម្រង់៖ ភាសា | កម្រិតចេះដឹង',
+        secLanguages: 'ភាសា (មួយជួរក្នុងមួយបន្ទាត់)',
+        hintLanguages: 'ឧទាហរណ៍៖ Khmer : Native (ឬ ខ្មែរ | ភាសាកំណើត)',
         secComputer: 'ជំនាញកុំព្យូទ័រ (មួយជំនាញក្នុងមួយបន្ទាត់)',
         phComputer: 'បញ្ចូលជំនាញកុំព្យូទ័ររបស់អ្នក',
         secSkills: 'ជំនាញសំខាន់ៗ (មួយជំនាញក្នុងមួយបន្ទាត់)',
@@ -1752,10 +1752,10 @@ function getCVToolHTML() {
                             <div class="cv-hint" id="cv-ui-hint-experience">Format: Year | Role</div>
                         </div>
 
-                        <div class="cv-form-group-title" id="cv-ui-sec-languages">Languages (One per line: Language | Level)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-languages">Languages (One per line)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-languages" placeholder="Khmer | Native&#10;English | Good"></textarea>
-                            <div class="cv-hint" id="cv-ui-hint-languages">Format: Language | Level</div>
+                            <textarea id="cv-in-languages" placeholder="Khmer : Native&#10;English : Good (Reading,&#10;Listening, Speaking, and Writing)"></textarea>
+                            <div class="cv-hint" id="cv-ui-hint-languages">Example: Khmer : Native (or Khmer | Native)</div>
                         </div>
 
                         <div class="cv-form-group-title" id="cv-ui-sec-computer">Computer Skills (One per line)</div>
@@ -2359,14 +2359,34 @@ function bindCVLanguages(inputId, outputId) {
     if (!input || !output) return;
     const update = () => {
         output.innerHTML = '';
-        const lines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
-        lines.forEach((line) => {
-            const parts = line.split('|');
-            const lang = (parts[0] || '').trim();
-            const level = (parts.slice(1).join('|') || '').trim();
+        const rawLines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        const entries = [];
+
+        rawLines.forEach((line) => {
+            const sepMatch = line.match(/\s*[:|]\s*/);
+            if (sepMatch) {
+                const idx = sepMatch.index;
+                const lang = line.slice(0, idx).trim();
+                const level = line.slice(idx + sepMatch[0].length).trim();
+                entries.push({ lang, levelLines: level ? [level] : [] });
+            } else if (entries.length > 0 && entries[entries.length - 1].levelLines.length > 0) {
+                entries[entries.length - 1].levelLines.push(line);
+            } else {
+                entries.push({ lang: line, levelLines: [] });
+            }
+        });
+
+        entries.forEach((entry) => {
             const div = document.createElement('div');
-            div.className = 'cv-lang-row';
-            div.innerHTML = `<span>${escapeCVHtml(lang)}</span><span>: ${escapeCVHtml(level)}</span>`;
+            div.className = 'cv-lang-item';
+            div.style.cssText = 'display: block; margin-bottom: 4px; line-height: 1.45; word-break: normal; overflow-wrap: break-word;';
+
+            if (entry.levelLines.length > 0) {
+                const formattedLevel = entry.levelLines.map(escapeCVHtml).join('<br>');
+                div.innerHTML = `<span class="cv-lang-name" style="display: inline-block; min-width: 82px; padding-right: 6px;">${escapeCVHtml(entry.lang)}</span>: ${formattedLevel}`;
+            } else {
+                div.innerHTML = `<span>${escapeCVHtml(entry.lang)}</span>`;
+            }
             output.appendChild(div);
         });
         updatePreviewScale();
