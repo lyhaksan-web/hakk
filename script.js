@@ -1321,27 +1321,205 @@ function getQRCodeToolHTML() {
     `;
 }
 
-// ==================== CV BUILDER TOOL ====================
+// ==================== CV BUILDER TOOL (EN / KM + 36 FONTS + ULTRA-HD PDF & PNG) ====================
+let currentCVLang = localStorage.getItem('cvLanguage') || 'en';
+let currentCVEnFont = localStorage.getItem('cvEnFont') || 'Segoe UI';
+let currentCVKmFont = localStorage.getItem('cvKmFont') || 'Kantumruy Pro';
+let currentCVFontSize = localStorage.getItem('cvFontSize') || '16px';
+
+const CV_TRANSLATIONS = {
+    en: {
+        builderTitle: 'CV Builder',
+        hideForm: 'Hide Form',
+        showForm: 'Show Form',
+        downloadImg: 'Download Image (PNG)',
+        savePdf: 'Save as PDF',
+        secTheme: 'CV Background & Style Color',
+        lblSidebarColor: 'Sidebar Background Color',
+        lblPaperColor: 'Page Background Color',
+        custom: 'Custom',
+        secFont: 'CV Typography & Fonts',
+        lblEnFont: 'English Font',
+        lblKmFont: 'Khmer Font',
+        lblFontSize: 'CV Text Size',
+        optSizeCompact: 'Compact (Small)',
+        optSizeNormal: 'Standard (Normal)',
+        optSizeLarge: 'Large (Readable)',
+        secProfile: 'Profile Photo & Header',
+        lblPhoto: 'Upload Profile Picture',
+        lblName: 'Full Name',
+        phName: 'Enter your name',
+        lblPosition: 'Position Applied For',
+        phPosition: 'Enter position applied for',
+        secContact: 'Contact Information',
+        lblPhone: 'Phone Number',
+        phPhone: 'Enter your phone number',
+        lblEmail: 'Email Address',
+        phEmail: 'Enter your email address',
+        lblTelegram: 'Telegram / Secondary',
+        phTelegram: 'Enter Telegram or secondary number',
+        lblAddress: 'Current Address',
+        phAddress: 'Enter your current address',
+        secAbout: 'About Me',
+        phAbout: 'Describe yourself',
+        secPersonal: 'Personal Data',
+        lblGender: 'Gender',
+        optSelectGender: 'Select Gender',
+        optMale: 'Male',
+        optFemale: 'Female',
+        lblNationality: 'Nationality',
+        phNationality: 'Enter your nationality',
+        lblDob: 'Date of Birth',
+        lblMarital: 'Marital Status',
+        optSelectMarital: 'Select Marital Status',
+        lblHealth: 'Health',
+        optSelectHealth: 'Select Health Status',
+        lblPob: 'Place of Birth',
+        phPob: 'Enter your Place of Birth',
+        secEducation: 'Education (One per line: Year | School)',
+        hintEducation: 'Format: Year | School',
+        secExperience: 'Work Experience (One per line: Year | Role)',
+        hintExperience: 'Format: Year | Role',
+        secLanguages: 'Languages (One per line: Language | Level)',
+        hintLanguages: 'Format: Language | Level',
+        secComputer: 'Computer Skills (One per line)',
+        phComputer: 'Enter your computer skills',
+        secSkills: 'Key Skills (One per line)',
+        secInterests: 'Interests (One per line)',
+        // CV Sheet Labels
+        cvDefaultName: 'YOUR NAME',
+        cvContact: 'CONTACT',
+        cvCurrentAddress: 'Current Address:',
+        cvLanguages: 'LANGUAGES',
+        cvComputerSkills: 'COMPUTER SKILLS',
+        cvKeySkills: 'Key Skills',
+        cvApplyFor: 'Apply for:',
+        cvAboutMe: 'ABOUT ME',
+        cvPersonalData: 'PERSONAL DATA',
+        cvPdName: 'Name',
+        cvPdGender: 'Gender',
+        cvPdNationality: 'Nationality',
+        cvPdDob: 'Date of Birth',
+        cvPdPob: 'Place of Birth',
+        cvPdMarital: 'Marital Status',
+        cvPdHealth: 'Health',
+        cvEducation: 'EDUCATION',
+        cvExperience: 'WORK EXPERIENCE',
+        cvInterests: 'INTERESTS'
+    },
+    km: {
+        builderTitle: 'កម្មវិធីបង្កើត CV',
+        hideForm: 'លាក់ទម្រង់បំពេញ',
+        showForm: 'បង្ហាញទម្រង់បំពេញ',
+        downloadImg: 'ទាញយកជារូបភាព (PNG)',
+        savePdf: 'រក្សាទុកជា PDF',
+        secTheme: 'ពណ៌ផ្ទៃខាងក្រោយ និងរចនាប័ទ្ម CV',
+        lblSidebarColor: 'ពណ៌ផ្ទៃរបារចំហៀង',
+        lblPaperColor: 'ពណ៌ផ្ទៃក្រដាស CV',
+        custom: 'ផ្ទាល់ខ្លួន',
+        secFont: 'ពុម្ពអក្សរ CV',
+        lblEnFont: 'ពុម្ពអក្សរអង់គ្លេស',
+        lblKmFont: 'ពុម្ពអក្សរខ្មែរ',
+        lblFontSize: 'ទំហំអក្សរលើក្រដាស CV',
+        optSizeCompact: 'តូចល្មម (Compact)',
+        optSizeNormal: 'ស្តង់ដារ (Normal)',
+        optSizeLarge: 'ធំច្បាស់ (Large)',
+        secProfile: 'រូបថត និងចំណងជើង',
+        lblPhoto: 'បញ្ចូលរូបថតផ្ទាល់ខ្លួន',
+        lblName: 'ឈ្មោះពេញ',
+        phName: 'បញ្ចូលឈ្មោះរបស់អ្នក',
+        lblPosition: 'តំណែងដែលដាក់ពាក្យ',
+        phPosition: 'បញ្ចូលតំណែងដែលដាក់ពាក្យ',
+        secContact: 'ព័ត៌មានទំនាក់ទំនង',
+        lblPhone: 'លេខទូរស័ព្ទ',
+        phPhone: 'បញ្ចូលលេខទូរស័ព្ទ',
+        lblEmail: 'អ៊ីមែល (Email)',
+        phEmail: 'បញ្ចូលអាសយដ្ឋានអ៊ីមែល',
+        lblTelegram: 'តេឡេក្រាម / លេខបន្ទាប់បន្សំ',
+        phTelegram: 'បញ្ចូលតេឡេក្រាម ឬលេខបន្ទាប់បន្សំ',
+        lblAddress: 'អាសយដ្ឋានបច្ចុប្បន្ន',
+        phAddress: 'បញ្ចូលអាសយដ្ឋានបច្ចុប្បន្នរបស់អ្នក',
+        secAbout: 'អំពីខ្ញុំ',
+        phAbout: 'រៀបរាប់សង្ខេបអំពីខ្លួនអ្នក',
+        secPersonal: 'ព័ត៌មានផ្ទាល់ខ្លួន',
+        lblGender: 'ភេទ',
+        optSelectGender: 'ជ្រើសរើសភេទ',
+        optMale: 'ប្រុស',
+        optFemale: 'ស្រី',
+        lblNationality: 'សញ្ជាតិ',
+        phNationality: 'បញ្ចូលសញ្ជាតិ (ឧ. ខ្មែរ)',
+        lblDob: 'ថ្ងៃខែឆ្នាំកំណើត',
+        lblMarital: 'ស្ថានភាពគ្រួសារ',
+        optSelectMarital: 'ជ្រើសរើសស្ថានភាពគ្រួសារ',
+        lblHealth: 'សុខភាព',
+        optSelectHealth: 'ជ្រើសរើសស្ថានភាពសុខភាព',
+        lblPob: 'ទីកន្លែងកំណើត',
+        phPob: 'បញ្ចូលទីកន្លែងកំណើតរបស់អ្នក',
+        secEducation: 'ការសិក្សា (មួយជួរក្នុងមួយបន្ទាត់៖ ឆ្នាំ | សាលា)',
+        hintEducation: 'ទម្រង់៖ ឆ្នាំ | ឈ្មោះសាលា ឬសាកលវិទ្យាល័យ',
+        secExperience: 'បទពិសោធន៍ការងារ (មួយជួរក្នុងមួយបន្ទាត់៖ ឆ្នាំ | តួនាទី)',
+        hintExperience: 'ទម្រង់៖ ឆ្នាំ | តួនាទីការងារ',
+        secLanguages: 'ភាសា (មួយជួរក្នុងមួយបន្ទាត់៖ ភាសា | កម្រិត)',
+        hintLanguages: 'ទម្រង់៖ ភាសា | កម្រិតចេះដឹង',
+        secComputer: 'ជំនាញកុំព្យូទ័រ (មួយជំនាញក្នុងមួយបន្ទាត់)',
+        phComputer: 'បញ្ចូលជំនាញកុំព្យូទ័ររបស់អ្នក',
+        secSkills: 'ជំនាញសំខាន់ៗ (មួយជំនាញក្នុងមួយបន្ទាត់)',
+        secInterests: 'ចំណង់ចំណូលចិត្ត (មួយក្នុងមួយបន្ទាត់)',
+        // CV Sheet Labels
+        cvDefaultName: 'ឈ្មោះរបស់អ្នក',
+        cvContact: 'ទំនាក់ទំនង',
+        cvCurrentAddress: 'អាសយដ្ឋានបច្ចុប្បន្ន៖',
+        cvLanguages: 'ភាសា',
+        cvComputerSkills: 'ជំនាញកុំព្យូទ័រ',
+        cvKeySkills: 'ជំនាញសំខាន់ៗ',
+        cvApplyFor: 'ដាក់ពាក្យសម្រាប់តំណែង៖',
+        cvAboutMe: 'អំពីខ្ញុំ',
+        cvPersonalData: 'ព័ត៌មានផ្ទាល់ខ្លួន',
+        cvPdName: 'ឈ្មោះ',
+        cvPdGender: 'ភេទ',
+        cvPdNationality: 'សញ្ជាតិ',
+        cvPdDob: 'ថ្ងៃខែឆ្នាំកំណើត',
+        cvPdPob: 'ទីកន្លែងកំណើត',
+        cvPdMarital: 'ស្ថានភាពគ្រួសារ',
+        cvPdHealth: 'សុខភាព',
+        cvEducation: 'ការសិក្សា',
+        cvExperience: 'បទពិសោធន៍ការងារ',
+        cvInterests: 'ចំណង់ចំណូលចិត្ត'
+    }
+};
+
 function getCVToolHTML() {
     return `
         <div class="tool-header">
             <div class="tool-icon">📄</div>
             <div class="tool-title">
                 <h2>RESPONSIVE CV BUILDER</h2>
-                <p>>_ Live A4 CV Editor with PNG & PDF Export</p>
+                <p>>_ Live A4 CV Editor (English / ខ្មែរ) with 36 Fonts & Ultra-HD Zoomable PDF/PNG</p>
             </div>
         </div>
 
-        <div class="cv-builder-wrapper">
+        <div class="cv-builder-wrapper" id="cv-builder-wrapper">
             <div class="cv-app-shell">
                 <aside class="cv-editor-panel" id="cv-editor-panel">
                     <div class="cv-editor-header">
                         <div class="cv-title-wrap">
                             <span class="cv-live-dot" title="Live Sync Active"></span>
-                            <h3>CV Builder</h3>
+                            <h3 id="cv-ui-title">CV Builder</h3>
                         </div>
 
                         <div class="cv-header-controls">
+                            <button
+                                type="button"
+                                class="cv-lang-switch"
+                                onclick="toggleCVLanguage()"
+                                aria-label="Switch between English and Khmer"
+                                title="Switch English / ខ្មែរ"
+                            >
+                                <span class="cv-lang-pill"></span>
+                                <span class="cv-lang-option" data-lang="en">EN</span>
+                                <span class="cv-lang-option" data-lang="km">ខ្មែរ</span>
+                            </button>
+
                             <button
                                 type="button"
                                 class="cv-theme-switch"
@@ -1360,14 +1538,87 @@ function getCVToolHTML() {
                     </div>
 
                     <div class="cv-action-bar">
-                        <button type="button" class="cv-btn cv-btn-img" onclick="downloadCVAsImage()">Download Image (PNG)</button>
-                        <button type="button" class="cv-btn cv-btn-pdf" onclick="downloadCVAsPDF()">Save as PDF</button>
+                        <button type="button" class="cv-btn cv-btn-img" id="cv-ui-btn-img" onclick="downloadCVAsImage()">Download Image (PNG)</button>
+                        <button type="button" class="cv-btn cv-btn-pdf" id="cv-ui-btn-pdf" onclick="downloadCVAsPDF()">Save as PDF</button>
                     </div>
 
                     <div class="cv-editor-body">
-                        <div class="cv-form-group-title">CV Background &amp; Style Color</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-font">CV Typography &amp; Fonts</div>
+                        <div class="cv-form-grid-2">
+                            <div class="cv-field">
+                                <label for="cv-in-en-font" id="cv-ui-lbl-en-font">English Font</label>
+                                <select id="cv-in-en-font">
+                                    <optgroup label="Modern Sans-Serif">
+                                        <option value="Segoe UI">Segoe UI (Default)</option>
+                                        <option value="Inter">Inter (Clean Corporate)</option>
+                                        <option value="Poppins">Poppins (Geometric Modern)</option>
+                                        <option value="Montserrat">Montserrat (Bold Executive)</option>
+                                        <option value="Roboto">Roboto (Classic Google)</option>
+                                        <option value="Open Sans">Open Sans (Readable)</option>
+                                        <option value="Lato">Lato (Warm Professional)</option>
+                                        <option value="Plus Jakarta Sans">Plus Jakarta Sans (Tech)</option>
+                                        <option value="Raleway">Raleway (Sleek Elegant)</option>
+                                        <option value="Nunito">Nunito (Soft Rounded)</option>
+                                    </optgroup>
+                                    <optgroup label="Executive &amp; Academic Serif">
+                                        <option value="Playfair Display">Playfair Display (Editorial)</option>
+                                        <option value="Merriweather">Merriweather (Academic)</option>
+                                        <option value="Lora">Lora (Refined Serif)</option>
+                                        <option value="PT Serif">PT Serif (Formal Print)</option>
+                                        <option value="Cinzel">Cinzel (Classic Display)</option>
+                                    </optgroup>
+                                    <optgroup label="Developer / Tech Monospace">
+                                        <option value="Fira Code">Fira Code (Developer)</option>
+                                        <option value="JetBrains Mono">JetBrains Mono (Code)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div class="cv-field">
+                                <label for="cv-in-km-font" id="cv-ui-lbl-km-font">Khmer Font</label>
+                                <select id="cv-in-km-font">
+                                    <optgroup label="Modern Khmer Sans (អក្សរទំនើប)">
+                                        <option value="Kantumruy Pro">Kantumruy Pro (កន្ទុំរុយ Pro)</option>
+                                        <option value="Noto Sans Khmer">Noto Sans Khmer (ណូតូ សាន)</option>
+                                        <option value="Nokora">Nokora (នគរា)</option>
+                                        <option value="Kdam Thmor Pro">Kdam Thmor Pro (ក្តាមថ្ម Pro)</option>
+                                        <option value="Siemreap">Siemreap (សៀមរាប)</option>
+                                        <option value="Dangrek">Dangrek (ដងរែក)</option>
+                                    </optgroup>
+                                    <optgroup label="Formal &amp; Academic Khmer (អក្សរឯកសារផ្លូវការ)">
+                                        <option value="Noto Serif Khmer">Noto Serif Khmer (ណូតូ សេរីហ្វ)</option>
+                                        <option value="Battambang">Battambang (បាត់ដំបង)</option>
+                                        <option value="Hanuman">Hanuman (ហនុមាន)</option>
+                                        <option value="Suwannaphum">Suwannaphum (សុវណ្ណភូមិ)</option>
+                                        <option value="Content">Content (អក្សរអត្ថបទ)</option>
+                                        <option value="Chenla">Chenla (ចេនឡា)</option>
+                                    </optgroup>
+                                    <optgroup label="Traditional &amp; Heading Khmer (អក្សរមូល និងចំណងជើង)">
+                                        <option value="Moul">Moul (អក្សរមូល)</option>
+                                        <option value="Moulpali">Moulpali (មូលបាលី)</option>
+                                        <option value="Bayon">Bayon (បាយ័ន)</option>
+                                        <option value="Koulen">Koulen (គូលែន)</option>
+                                        <option value="Angkor">Angkor (អង្គរ)</option>
+                                        <option value="Preahvihear">Preahvihear (ព្រះវិហារ)</option>
+                                        <option value="Bokor">Bokor (បូកគោ)</option>
+                                        <option value="Freehand">Freehand (អក្សរដៃ)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
                         <div class="cv-field">
-                            <label>Sidebar Background Color</label>
+                            <label for="cv-in-font-size" id="cv-ui-lbl-font-size">CV Text Size</label>
+                            <select id="cv-in-font-size">
+                                <option value="14.5px" id="cv-ui-opt-size-compact">Compact (Small)</option>
+                                <option value="16px" id="cv-ui-opt-size-normal" selected>Standard (Normal)</option>
+                                <option value="17.5px" id="cv-ui-opt-size-large">Large (Readable)</option>
+                            </select>
+                        </div>
+
+                        <div class="cv-form-group-title" id="cv-ui-sec-theme">CV Background &amp; Style Color</div>
+                        <div class="cv-field">
+                            <label id="cv-ui-lbl-sidebar-color">Sidebar Background Color</label>
                             <div class="cv-color-row" id="cv-sidebar-swatches">
                                 <button type="button" class="cv-color-swatch active" data-color="#143d59" style="background:#143d59;" title="Classic Navy" onclick="setCVSidebarColor('#143d59')"></button>
                                 <button type="button" class="cv-color-swatch" data-color="#0f766e" style="background:#0f766e;" title="Deep Teal" onclick="setCVSidebarColor('#0f766e')"></button>
@@ -1377,13 +1628,13 @@ function getCVToolHTML() {
                                 <button type="button" class="cv-color-swatch" data-color="#7f1d1d" style="background:#7f1d1d;" title="Burgundy" onclick="setCVSidebarColor('#7f1d1d')"></button>
                                 <label class="cv-color-picker-wrap" title="Custom Sidebar Color">
                                     <input type="color" id="cv-in-sidebar-color" value="#143d59" />
-                                    <span>Custom</span>
+                                    <span class="cv-ui-custom">Custom</span>
                                 </label>
                             </div>
                         </div>
 
                         <div class="cv-field">
-                            <label>Page Background Color</label>
+                            <label id="cv-ui-lbl-paper-color">Page Background Color</label>
                             <div class="cv-color-row" id="cv-paper-swatches">
                                 <button type="button" class="cv-color-swatch active" data-color="#ffffff" style="background:#ffffff;" title="Pure White" onclick="setCVPaperColor('#ffffff')"></button>
                                 <button type="button" class="cv-color-swatch" data-color="#fdfbf7" style="background:#fdfbf7;" title="Warm Cream" onclick="setCVPaperColor('#fdfbf7')"></button>
@@ -1393,131 +1644,131 @@ function getCVToolHTML() {
                                 <button type="button" class="cv-color-swatch" data-color="#faf5ff" style="background:#faf5ff;" title="Lavender Tint" onclick="setCVPaperColor('#faf5ff')"></button>
                                 <label class="cv-color-picker-wrap" title="Custom Page Color">
                                     <input type="color" id="cv-in-paper-color" value="#ffffff" />
-                                    <span>Custom</span>
+                                    <span class="cv-ui-custom">Custom</span>
                                 </label>
                             </div>
                         </div>
 
-                        <div class="cv-form-group-title">Profile Photo &amp; Header</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-profile">Profile Photo &amp; Header</div>
                         <div class="cv-field">
-                            <label for="cv-in-photo">Upload Profile Picture</label>
+                            <label for="cv-in-photo" id="cv-ui-lbl-photo">Upload Profile Picture</label>
                             <input type="file" id="cv-in-photo" accept="image/*" />
                         </div>
                         <div class="cv-field">
-                            <label for="cv-in-name">Full Name</label>
+                            <label for="cv-in-name" id="cv-ui-lbl-name">Full Name</label>
                             <input type="text" id="cv-in-name" placeholder="Enter your name" />
                         </div>
                         <div class="cv-field">
-                            <label for="cv-in-position">Position Applied For</label>
+                            <label for="cv-in-position" id="cv-ui-lbl-position">Position Applied For</label>
                             <input type="text" id="cv-in-position" placeholder="Enter position applied for" />
                         </div>
 
-                        <div class="cv-form-group-title">Contact Information</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-contact">Contact Information</div>
                         <div class="cv-form-grid-2">
                             <div class="cv-field">
-                                <label for="cv-in-phone">Phone Number</label>
+                                <label for="cv-in-phone" id="cv-ui-lbl-phone">Phone Number</label>
                                 <input type="text" id="cv-in-phone" placeholder="Enter your phone number" />
                             </div>
                             <div class="cv-field">
-                                <label for="cv-in-email">Email Address</label>
+                                <label for="cv-in-email" id="cv-ui-lbl-email">Email Address</label>
                                 <input type="email" id="cv-in-email" placeholder="Enter your email address" />
                             </div>
                         </div>
                         <div class="cv-field">
-                            <label for="cv-in-telegram">Telegram / Secondary</label>
+                            <label for="cv-in-telegram" id="cv-ui-lbl-telegram">Telegram / Secondary</label>
                             <input type="text" id="cv-in-telegram" placeholder="Enter Telegram or secondary number" />
                         </div>
                         <div class="cv-field">
-                            <label for="cv-in-address">Current Address</label>
+                            <label for="cv-in-address" id="cv-ui-lbl-address">Current Address</label>
                             <textarea id="cv-in-address" placeholder="Enter your current address"></textarea>
                         </div>
 
-                        <div class="cv-form-group-title">About Me</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-about">About Me</div>
                         <div class="cv-field">
                             <textarea id="cv-in-about" placeholder="Describe yourself"></textarea>
                         </div>
 
-                        <div class="cv-form-group-title">Personal Data</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-personal">Personal Data</div>
                         <div class="cv-form-grid-2">
                             <div class="cv-field">
-                                <label for="cv-in-gender">Gender</label>
+                                <label for="cv-in-gender" id="cv-ui-lbl-gender">Gender</label>
                                 <select id="cv-in-gender">
-                                    <option value="">Select Gender</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
+                                    <option value="" id="cv-ui-opt-gender">Select Gender</option>
+                                    <option value="Male" data-en="Male" data-km="ប្រុស">Male</option>
+                                    <option value="Female" data-en="Female" data-km="ស្រី">Female</option>
                                 </select>
                             </div>
                             <div class="cv-field">
-                                <label for="cv-in-nationality">Nationality</label>
+                                <label for="cv-in-nationality" id="cv-ui-lbl-nationality">Nationality</label>
                                 <input type="text" id="cv-in-nationality" placeholder="Enter your nationality" />
                             </div>
                             <div class="cv-field">
-                                <label for="cv-in-dob">Date of Birth</label>
+                                <label for="cv-in-dob" id="cv-ui-lbl-dob">Date of Birth</label>
                                 <input type="date" id="cv-in-dob" />
                             </div>
                             <div class="cv-field">
-                                <label for="cv-in-marital">Marital Status</label>
+                                <label for="cv-in-marital" id="cv-ui-lbl-marital">Marital Status</label>
                                 <select id="cv-in-marital">
-                                    <option value="">Select Marital Status</option>
-                                    <option value="Single">Single</option>
-                                    <option value="In a relationship">In a relationship</option>
-                                    <option value="Engaged">Engaged</option>
-                                    <option value="Married">Married</option>
-                                    <option value="In a civil union">In a civil union</option>
-                                    <option value="In a domestic partnership">In a domestic partnership</option>
-                                    <option value="In an open relationship">In an open relationship</option>
-                                    <option value="It's complicated">It's complicated</option>
-                                    <option value="Separated">Separated</option>
-                                    <option value="Divorced">Divorced</option>
-                                    <option value="Widowed">Widowed</option>
+                                    <option value="" id="cv-ui-opt-marital">Select Marital Status</option>
+                                    <option value="Single" data-en="Single" data-km="នៅលីវ">Single</option>
+                                    <option value="In a relationship" data-en="In a relationship" data-km="មានទំនាក់ទំនងស្នេហា">In a relationship</option>
+                                    <option value="Engaged" data-en="Engaged" data-km="បានភ្ជាប់ពាក្យ">Engaged</option>
+                                    <option value="Married" data-en="Married" data-km="រៀបការហើយ">Married</option>
+                                    <option value="In a civil union" data-en="In a civil union" data-km="រួមរស់ជាមួយគ្នាស្របច្បាប់">In a civil union</option>
+                                    <option value="In a domestic partnership" data-en="In a domestic partnership" data-km="រួមរស់ជាមួយគ្នា">In a domestic partnership</option>
+                                    <option value="In an open relationship" data-en="In an open relationship" data-km="ទំនាក់ទំនងបើកចំហ">In an open relationship</option>
+                                    <option value="It's complicated" data-en="It's complicated" data-km="ស្មុគស្មាញ">It's complicated</option>
+                                    <option value="Separated" data-en="Separated" data-km="បែកគ្នាបណ្តោះអាសន្ន">Separated</option>
+                                    <option value="Divorced" data-en="Divorced" data-km="លែងលះ">Divorced</option>
+                                    <option value="Widowed" data-en="Widowed" data-km="មេម៉ាយ / ពោះម៉ាយ">Widowed</option>
                                 </select>
                             </div>
                         </div>
                         <div class="cv-field">
-                            <label for="cv-in-health">Health</label>
+                            <label for="cv-in-health" id="cv-ui-lbl-health">Health</label>
                             <select id="cv-in-health">
-                                <option value="">Select Health Status</option>
-                                <option value="Excellent">Excellent</option>
-                                <option value="Very Good">Very Good</option>
-                                <option value="Good">Good</option>
-                                <option value="Fair">Fair</option>
-                                <option value="Fit for work">Fit for work</option>
+                                <option value="" id="cv-ui-opt-health">Select Health Status</option>
+                                <option value="Excellent" data-en="Excellent" data-km="ល្អប្រសើរ">Excellent</option>
+                                <option value="Very Good" data-en="Very Good" data-km="ល្អណាស់">Very Good</option>
+                                <option value="Good" data-en="Good" data-km="ល្អ">Good</option>
+                                <option value="Fair" data-en="Fair" data-km="មធ្យម">Fair</option>
+                                <option value="Fit for work" data-en="Fit for work" data-km="សមស្របសម្រាប់ការងារ">Fit for work</option>
                             </select>
                         </div>
                         <div class="cv-field">
-                            <label for="cv-in-pob">Place of Birth</label>
+                            <label for="cv-in-pob" id="cv-ui-lbl-pob">Place of Birth</label>
                             <textarea id="cv-in-pob" placeholder="Enter your Place of Birth"></textarea>
                         </div>
 
-                        <div class="cv-form-group-title">Education (One per line: Year | School)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-education">Education (One per line: Year | School)</div>
                         <div class="cv-field">
                             <textarea id="cv-in-education" placeholder="2022 - 2026 | School / University"></textarea>
-                            <div class="cv-hint">Format: Year | School</div>
+                            <div class="cv-hint" id="cv-ui-hint-education">Format: Year | School</div>
                         </div>
 
-                        <div class="cv-form-group-title">Work Experience (One per line: Year | Role)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-experience">Work Experience (One per line: Year | Role)</div>
                         <div class="cv-field">
                             <textarea id="cv-in-experience" placeholder="2024 - Present | Job Title / Role"></textarea>
-                            <div class="cv-hint">Format: Year | Role</div>
+                            <div class="cv-hint" id="cv-ui-hint-experience">Format: Year | Role</div>
                         </div>
 
-                        <div class="cv-form-group-title">Languages (One per line: Language | Level)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-languages">Languages (One per line: Language | Level)</div>
                         <div class="cv-field">
                             <textarea id="cv-in-languages" placeholder="Khmer | Native&#10;English | Good"></textarea>
-                            <div class="cv-hint">Format: Language | Level</div>
+                            <div class="cv-hint" id="cv-ui-hint-languages">Format: Language | Level</div>
                         </div>
 
-                        <div class="cv-form-group-title">Computer Skills (One per line)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-computer">Computer Skills (One per line)</div>
                         <div class="cv-field">
                             <textarea id="cv-in-computer" placeholder="Enter your computer skills"></textarea>
                         </div>
 
-                        <div class="cv-form-group-title">Key Skills (One per line)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-skills">Key Skills (One per line)</div>
                         <div class="cv-field">
                             <textarea id="cv-in-skills" placeholder="Communication&#10;Teamwork&#10;Problem Solving"></textarea>
                         </div>
 
-                        <div class="cv-form-group-title">Interests (One per line)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-interests">Interests (One per line)</div>
                         <div class="cv-field">
                             <textarea id="cv-in-interests" placeholder="Reading&#10;Traveling&#10;Technology"></textarea>
                         </div>
@@ -1537,49 +1788,49 @@ function getCVToolHTML() {
                                 </div>
 
                                 <div class="cv-side-section">
-                                    <div class="cv-side-title">CONTACT</div>
+                                    <div class="cv-side-title" id="cv-lbl-contact">CONTACT</div>
 
                                     <div class="cv-contact-item">
-                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <svg class="cv-contact-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
                                         </svg>
                                         <span id="cv-out-phone"></span>
                                     </div>
 
                                     <div class="cv-contact-item">
-                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <svg class="cv-contact-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.23l-8 5-8-5V6l8 5 8-5v2.23z"/>
                                         </svg>
                                         <span id="cv-out-email"></span>
                                     </div>
 
                                     <div class="cv-contact-item">
-                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <svg class="cv-contact-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/>
                                         </svg>
                                         <span id="cv-out-telegram"></span>
                                     </div>
 
                                     <div class="cv-contact-item">
-                                        <svg class="cv-contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <svg class="cv-contact-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1114.5 9 2.5 2.5 0 0112 11.5z"/>
                                         </svg>
-                                        <span>Current Address: <span id="cv-out-address"></span></span>
+                                        <span><span id="cv-lbl-address">Current Address:</span> <span id="cv-out-address"></span></span>
                                     </div>
                                 </div>
 
                                 <div class="cv-side-section">
-                                    <div class="cv-side-title left-align">LANGUAGES</div>
+                                    <div class="cv-side-title left-align" id="cv-lbl-languages">LANGUAGES</div>
                                     <div id="cv-out-languages"></div>
                                 </div>
 
                                 <div class="cv-side-section">
-                                    <div class="cv-side-title left-align">COMPUTER SKILLS</div>
+                                    <div class="cv-side-title left-align" id="cv-lbl-computer">COMPUTER SKILLS</div>
                                     <ul class="cv-side-list" id="cv-out-computer"></ul>
                                 </div>
 
                                 <div class="cv-side-section">
-                                    <div class="cv-side-title left-align">Key Skills</div>
+                                    <div class="cv-side-title left-align" id="cv-lbl-skills">Key Skills</div>
                                     <ul class="cv-side-list" id="cv-out-skills"></ul>
                                 </div>
                             </div>
@@ -1587,60 +1838,60 @@ function getCVToolHTML() {
                             <div class="cv-main">
                                 <div class="cv-header">
                                     <h1 class="cv-name" id="cv-out-name">YOUR NAME</h1>
-                                    <p class="cv-apply-for">Apply for: <span id="cv-out-position"></span></p>
+                                    <p class="cv-apply-for"><span id="cv-lbl-apply">Apply for:</span> <span id="cv-out-position"></span></p>
                                 </div>
 
                                 <div class="cv-section">
-                                    <h2 class="cv-section-heading">ABOUT ME</h2>
+                                    <h2 class="cv-section-heading" id="cv-lbl-about">ABOUT ME</h2>
                                     <p class="cv-about-text" id="cv-out-about"></p>
                                 </div>
 
                                 <div class="cv-section">
-                                    <h2 class="cv-section-heading">PERSONAL DATA</h2>
+                                    <h2 class="cv-section-heading" id="cv-lbl-personal">PERSONAL DATA</h2>
                                     <table class="cv-personal-table">
                                         <tr>
-                                            <td class="label">Name</td>
+                                            <td class="label" id="cv-lbl-pd-name">Name</td>
                                             <td class="value">: <span id="cv-out-pd-name"></span></td>
                                         </tr>
                                         <tr>
-                                            <td class="label">Gender</td>
+                                            <td class="label" id="cv-lbl-pd-gender">Gender</td>
                                             <td class="value">: <span id="cv-out-gender"></span></td>
                                         </tr>
                                         <tr>
-                                            <td class="label">Nationality</td>
+                                            <td class="label" id="cv-lbl-pd-nationality">Nationality</td>
                                             <td class="value">: <span id="cv-out-nationality"></span></td>
                                         </tr>
                                         <tr>
-                                            <td class="label">Date of Birth</td>
+                                            <td class="label" id="cv-lbl-pd-dob">Date of Birth</td>
                                             <td class="value">: <span id="cv-out-dob"></span></td>
                                         </tr>
                                         <tr>
-                                            <td class="label">Place of Birth</td>
+                                            <td class="label" id="cv-lbl-pd-pob">Place of Birth</td>
                                             <td class="value">: <span id="cv-out-pob"></span></td>
                                         </tr>
                                         <tr>
-                                            <td class="label">Marital Status</td>
+                                            <td class="label" id="cv-lbl-pd-marital">Marital Status</td>
                                             <td class="value">: <span id="cv-out-marital"></span></td>
                                         </tr>
                                         <tr>
-                                            <td class="label">Health</td>
+                                            <td class="label" id="cv-lbl-pd-health">Health</td>
                                             <td class="value">: <span id="cv-out-health"></span></td>
                                         </tr>
                                     </table>
                                 </div>
 
                                 <div class="cv-section">
-                                    <h2 class="cv-section-heading">EDUCATION</h2>
+                                    <h2 class="cv-section-heading" id="cv-lbl-education">EDUCATION</h2>
                                     <table class="cv-timeline-table" id="cv-out-education"></table>
                                 </div>
 
                                 <div class="cv-section">
-                                    <h2 class="cv-section-heading">WORK EXPERIENCE</h2>
+                                    <h2 class="cv-section-heading" id="cv-lbl-experience">WORK EXPERIENCE</h2>
                                     <table class="cv-timeline-table" id="cv-out-experience"></table>
                                 </div>
 
                                 <div class="cv-section">
-                                    <h2 class="cv-section-heading">INTERESTS</h2>
+                                    <h2 class="cv-section-heading" id="cv-lbl-interests">INTERESTS</h2>
                                     <ul class="cv-interests-list" id="cv-out-interests"></ul>
                                 </div>
                             </div>
@@ -1670,6 +1921,30 @@ function initCVBuilder() {
         reader.readAsDataURL(file);
     });
 
+    const enFontSelect = document.getElementById('cv-in-en-font');
+    if (enFontSelect) {
+        enFontSelect.value = currentCVEnFont;
+        enFontSelect.addEventListener('change', (e) => {
+            setCVEnglishFont(e.target.value, true);
+        });
+    }
+
+    const kmFontSelect = document.getElementById('cv-in-km-font');
+    if (kmFontSelect) {
+        kmFontSelect.value = currentCVKmFont;
+        kmFontSelect.addEventListener('change', (e) => {
+            setCVKhmerFont(e.target.value, true);
+        });
+    }
+
+    const fontSizeSelect = document.getElementById('cv-in-font-size');
+    if (fontSizeSelect) {
+        fontSizeSelect.value = currentCVFontSize;
+        fontSizeSelect.addEventListener('change', (e) => {
+            setCVFontSize(e.target.value);
+        });
+    }
+
     const sidebarColorInput = document.getElementById('cv-in-sidebar-color');
     if (sidebarColorInput) {
         sidebarColorInput.addEventListener('input', (e) => {
@@ -1684,20 +1959,19 @@ function initCVBuilder() {
         });
     }
 
-    bindCVText('cv-in-name', ['cv-out-name'], 'YOUR NAME');
-    bindCVText('cv-in-name', ['cv-out-pd-name'], '');
+    bindCVName('cv-in-name', 'cv-out-name', 'cv-out-pd-name');
     bindCVText('cv-in-position', ['cv-out-position']);
     bindCVText('cv-in-phone', ['cv-out-phone']);
     bindCVText('cv-in-email', ['cv-out-email']);
     bindCVText('cv-in-telegram', ['cv-out-telegram']);
     bindCVText('cv-in-address', ['cv-out-address']);
     bindCVText('cv-in-about', ['cv-out-about']);
-    bindCVText('cv-in-gender', ['cv-out-gender']);
+    bindCVSelect('cv-in-gender', 'cv-out-gender');
     bindCVText('cv-in-nationality', ['cv-out-nationality']);
     bindCVDate('cv-in-dob', 'cv-out-dob');
     bindCVText('cv-in-pob', ['cv-out-pob']);
-    bindCVText('cv-in-marital', ['cv-out-marital']);
-    bindCVText('cv-in-health', ['cv-out-health']);
+    bindCVSelect('cv-in-marital', 'cv-out-marital');
+    bindCVSelect('cv-in-health', 'cv-out-health');
 
     bindCVTimeline('cv-in-education', 'cv-out-education');
     bindCVTimeline('cv-in-experience', 'cv-out-experience');
@@ -1706,7 +1980,184 @@ function initCVBuilder() {
     bindCVList('cv-in-skills', 'cv-out-skills');
     bindCVList('cv-in-interests', 'cv-out-interests');
 
+    applyCVLanguage(currentCVLang, false);
+    applyCVFontStack();
+    setCVFontSize(currentCVFontSize);
     setTimeout(updatePreviewScale, 60);
+}
+
+function setCVEnglishFont(fontName, notify = false) {
+    currentCVEnFont = fontName || 'Segoe UI';
+    localStorage.setItem('cvEnFont', currentCVEnFont);
+    applyCVFontStack();
+    updatePreviewScale();
+    if (notify) {
+        showToast(`🔤 English Font: ${currentCVEnFont}`);
+    }
+}
+
+function setCVKhmerFont(fontName, notify = false) {
+    currentCVKmFont = fontName || 'Kantumruy Pro';
+    localStorage.setItem('cvKmFont', currentCVKmFont);
+    applyCVFontStack();
+    updatePreviewScale();
+    if (notify) {
+        showToast(`🇰🇭 ពុម្ពអក្សរខ្មែរ៖ ${currentCVKmFont}`);
+    }
+}
+
+function setCVFontSize(size) {
+    currentCVFontSize = size || '16px';
+    localStorage.setItem('cvFontSize', currentCVFontSize);
+    const cvDoc = document.getElementById('cv-document');
+    if (cvDoc) {
+        cvDoc.style.setProperty('--cv-base-size', currentCVFontSize);
+    }
+    updatePreviewScale();
+}
+
+function applyCVFontStack() {
+    const cvDoc = document.getElementById('cv-document');
+    if (!cvDoc) return;
+
+    const stack = currentCVLang === 'km'
+        ? `"${currentCVKmFont}", "${currentCVEnFont}", sans-serif`
+        : `"${currentCVEnFont}", "${currentCVKmFont}", sans-serif`;
+
+    cvDoc.style.setProperty('--cv-font-family', stack);
+}
+
+function toggleCVLanguage() {
+    const nextLang = currentCVLang === 'en' ? 'km' : 'en';
+    applyCVLanguage(nextLang, true);
+}
+
+function applyCVLanguage(lang, notify = true) {
+    currentCVLang = lang === 'km' ? 'km' : 'en';
+    localStorage.setItem('cvLanguage', currentCVLang);
+    const t = CV_TRANSLATIONS[currentCVLang];
+
+    const wrapper = document.getElementById('cv-builder-wrapper');
+    if (wrapper) {
+        wrapper.classList.toggle('lang-km', currentCVLang === 'km');
+    }
+
+    const setTxt = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    };
+    const setPh = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = text;
+    };
+
+    // Editor UI Labels
+    setTxt('cv-ui-title', t.builderTitle);
+    const panel = document.getElementById('cv-editor-panel');
+    setTxt('cv-toggle-editor-btn', panel && panel.classList.contains('collapsed') ? t.showForm : t.hideForm);
+    setTxt('cv-ui-btn-img', t.downloadImg);
+    setTxt('cv-ui-btn-pdf', t.savePdf);
+
+    // Font Controls Labels
+    setTxt('cv-ui-sec-font', t.secFont);
+    setTxt('cv-ui-lbl-en-font', t.lblEnFont);
+    setTxt('cv-ui-lbl-km-font', t.lblKmFont);
+    setTxt('cv-ui-lbl-font-size', t.lblFontSize);
+    setTxt('cv-ui-opt-size-compact', t.optSizeCompact);
+    setTxt('cv-ui-opt-size-normal', t.optSizeNormal);
+    setTxt('cv-ui-opt-size-large', t.optSizeLarge);
+
+    // Color Controls Labels
+    setTxt('cv-ui-sec-theme', t.secTheme);
+    setTxt('cv-ui-lbl-sidebar-color', t.lblSidebarColor);
+    setTxt('cv-ui-lbl-paper-color', t.lblPaperColor);
+    document.querySelectorAll('.cv-ui-custom').forEach(el => { el.textContent = t.custom; });
+
+    setTxt('cv-ui-sec-profile', t.secProfile);
+    setTxt('cv-ui-lbl-photo', t.lblPhoto);
+    setTxt('cv-ui-lbl-name', t.lblName);
+    setPh('cv-in-name', t.phName);
+    setTxt('cv-ui-lbl-position', t.lblPosition);
+    setPh('cv-in-position', t.phPosition);
+
+    setTxt('cv-ui-sec-contact', t.secContact);
+    setTxt('cv-ui-lbl-phone', t.lblPhone);
+    setPh('cv-in-phone', t.phPhone);
+    setTxt('cv-ui-lbl-email', t.lblEmail);
+    setPh('cv-in-email', t.phEmail);
+    setTxt('cv-ui-lbl-telegram', t.lblTelegram);
+    setPh('cv-in-telegram', t.phTelegram);
+    setTxt('cv-ui-lbl-address', t.lblAddress);
+    setPh('cv-in-address', t.phAddress);
+
+    setTxt('cv-ui-sec-about', t.secAbout);
+    setPh('cv-in-about', t.phAbout);
+
+    setTxt('cv-ui-sec-personal', t.secPersonal);
+    setTxt('cv-ui-lbl-gender', t.lblGender);
+    setTxt('cv-ui-opt-gender', t.optSelectGender);
+    setTxt('cv-ui-lbl-nationality', t.lblNationality);
+    setPh('cv-in-nationality', t.phNationality);
+    setTxt('cv-ui-lbl-dob', t.lblDob);
+    setTxt('cv-ui-lbl-marital', t.lblMarital);
+    setTxt('cv-ui-opt-marital', t.optSelectMarital);
+    setTxt('cv-ui-lbl-health', t.lblHealth);
+    setTxt('cv-ui-opt-health', t.optSelectHealth);
+    setTxt('cv-ui-lbl-pob', t.lblPob);
+    setPh('cv-in-pob', t.phPob);
+
+    setTxt('cv-ui-sec-education', t.secEducation);
+    setTxt('cv-ui-hint-education', t.hintEducation);
+    setTxt('cv-ui-sec-experience', t.secExperience);
+    setTxt('cv-ui-hint-experience', t.hintExperience);
+    setTxt('cv-ui-sec-languages', t.secLanguages);
+    setTxt('cv-ui-hint-languages', t.hintLanguages);
+    setTxt('cv-ui-sec-computer', t.secComputer);
+    setPh('cv-in-computer', t.phComputer);
+    setTxt('cv-ui-sec-skills', t.secSkills);
+    setTxt('cv-ui-sec-interests', t.secInterests);
+
+    // Update Dropdown Options Display Text (English / Khmer)
+    ['cv-in-gender', 'cv-in-marital', 'cv-in-health'].forEach((selectId) => {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        Array.from(sel.options).forEach((opt) => {
+            if (opt.dataset && opt.dataset[currentCVLang]) {
+                opt.textContent = opt.dataset[currentCVLang];
+            }
+        });
+        sel.dispatchEvent(new Event('change'));
+    });
+
+    // CV Document Sheet Labels
+    setTxt('cv-lbl-contact', t.cvContact);
+    setTxt('cv-lbl-address', t.cvCurrentAddress);
+    setTxt('cv-lbl-languages', t.cvLanguages);
+    setTxt('cv-lbl-computer', t.cvComputerSkills);
+    setTxt('cv-lbl-skills', t.cvKeySkills);
+    setTxt('cv-lbl-apply', t.cvApplyFor);
+    setTxt('cv-lbl-about', t.cvAboutMe);
+    setTxt('cv-lbl-personal', t.cvPersonalData);
+    setTxt('cv-lbl-pd-name', t.cvPdName);
+    setTxt('cv-lbl-pd-gender', t.cvPdGender);
+    setTxt('cv-lbl-pd-nationality', t.cvPdNationality);
+    setTxt('cv-lbl-pd-dob', t.cvPdDob);
+    setTxt('cv-lbl-pd-pob', t.cvPdPob);
+    setTxt('cv-lbl-pd-marital', t.cvPdMarital);
+    setTxt('cv-lbl-pd-health', t.cvPdHealth);
+    setTxt('cv-lbl-education', t.cvEducation);
+    setTxt('cv-lbl-experience', t.cvExperience);
+    setTxt('cv-lbl-interests', t.cvInterests);
+
+    const nameInput = document.getElementById('cv-in-name');
+    if (nameInput) nameInput.dispatchEvent(new Event('input'));
+
+    applyCVFontStack();
+    updatePreviewScale();
+
+    if (notify) {
+        showToast(currentCVLang === 'km' ? '🇰🇭 បានប្តូរទៅភាសាខ្មែរ' : '🇺🇸 Switched to English');
+    }
 }
 
 function getHexLuminance(hex) {
@@ -1784,9 +2235,46 @@ function toggleCVEditor() {
     const panel = document.getElementById('cv-editor-panel');
     const btn = document.getElementById('cv-toggle-editor-btn');
     if (!panel || !btn) return;
+    const t = CV_TRANSLATIONS[currentCVLang];
     panel.classList.toggle('collapsed');
-    btn.textContent = panel.classList.contains('collapsed') ? 'Show Form' : 'Hide Form';
+    btn.textContent = panel.classList.contains('collapsed') ? t.showForm : t.hideForm;
     setTimeout(updatePreviewScale, 50);
+}
+
+function bindCVName(inputId, headerOutId, pdOutId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const update = () => {
+        const t = CV_TRANSLATIONS[currentCVLang];
+        const raw = input.value.trim();
+        const headerOut = document.getElementById(headerOutId);
+        const pdOut = document.getElementById(pdOutId);
+        if (headerOut) headerOut.textContent = raw ? input.value : t.cvDefaultName;
+        if (pdOut) pdOut.textContent = raw ? input.value : '';
+        updatePreviewScale();
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+    update();
+}
+
+function bindCVSelect(inputId, outputId) {
+    const input = document.getElementById(inputId);
+    const out = document.getElementById(outputId);
+    if (!input || !out) return;
+    const update = () => {
+        if (!input.value) {
+            out.textContent = '';
+        } else {
+            const selected = input.options[input.selectedIndex];
+            out.textContent = (selected && selected.dataset && selected.dataset[currentCVLang])
+                ? selected.dataset[currentCVLang]
+                : input.value;
+        }
+        updatePreviewScale();
+    };
+    input.addEventListener('change', update);
+    update();
 }
 
 function bindCVText(inputId, outputIds, fallbackText = '') {
@@ -1893,47 +2381,192 @@ function escapeCVHtml(str) {
     return div.innerHTML;
 }
 
-function downloadCVAsImage() {
+function loadJsPDF() {
+    return new Promise((resolve, reject) => {
+        if (window.jspdf && window.jspdf.jsPDF) {
+            resolve(window.jspdf.jsPDF);
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        script.onload = () => {
+            if (window.jspdf && window.jspdf.jsPDF) {
+                resolve(window.jspdf.jsPDF);
+            } else {
+                reject(new Error('jsPDF failed to initialize'));
+            }
+        };
+        script.onerror = () => reject(new Error('Failed to load jsPDF'));
+        document.head.appendChild(script);
+    });
+}
+
+async function renderHighResCVCanvas(cvElement, paperColor) {
+    const wrapper = document.getElementById('cv-builder-wrapper');
+    const host = document.createElement('div');
+    host.className = wrapper ? wrapper.className : 'cv-builder-wrapper';
+    host.style.cssText = [
+        'position: fixed',
+        'left: -10000px',
+        'top: 0',
+        'width: 794px',
+        'margin: 0',
+        'padding: 0',
+        'border: none',
+        'background: transparent',
+        'z-index: -1',
+        'pointer-events: none'
+    ].join(';');
+
+    const clone = cvElement.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.style.width = '794px';
+    clone.style.minHeight = '1123px';
+    clone.style.height = 'auto';
+    clone.style.boxShadow = 'none';
+    clone.style.borderRadius = '0';
+    clone.style.transform = 'none';
+
+    host.appendChild(clone);
+    document.body.appendChild(host);
+
+    try {
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
+        const images = Array.from(clone.querySelectorAll('img'));
+        await Promise.all(
+            images.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()))
+        );
+
+        const exportWidth = 794;
+        const exportHeight = Math.max(1123, clone.scrollHeight);
+        clone.style.height = exportHeight + 'px';
+
+        // Scale 4 = 3176 x 4492 px (~384 DPI) for sharp zoom; falls back to scale 3 on low-RAM devices
+        const scalesToTry = [4, 3];
+        let lastError = null;
+
+        for (const renderScale of scalesToTry) {
+            try {
+                return await html2canvas(clone, {
+                    scale: renderScale,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: paperColor,
+                    width: exportWidth,
+                    height: exportHeight,
+                    windowWidth: exportWidth,
+                    windowHeight: exportHeight,
+                    scrollX: 0,
+                    scrollY: 0,
+                    logging: false
+                });
+            } catch (err) {
+                lastError = err;
+            }
+        }
+
+        throw lastError || new Error('High-resolution canvas render failed');
+    } finally {
+        host.remove();
+    }
+}
+
+async function downloadCVAsImage() {
     if (typeof html2canvas === 'undefined') {
         showToast('⚠️ Image exporter is still loading. Please try again.');
         return;
     }
-    const wrapper = document.getElementById('cv-scale-wrapper');
     const cvElement = document.getElementById('cv-document');
-    const rawName = document.getElementById('cv-in-name').value.trim() || 'CV';
+    if (!cvElement) return;
+
+    const rawName = document.getElementById('cv-in-name')?.value.trim() || 'CV';
     const fileName = rawName.replace(/\s+/g, '_') + '_CV.png';
     const paperColor = document.getElementById('cv-in-paper-color')?.value || '#ffffff';
 
-    const prevTransform = wrapper.style.transform;
-    const prevMargin = wrapper.style.marginBottom;
-    wrapper.style.transform = 'scale(1)';
-    wrapper.style.marginBottom = '0px';
+    showToast(
+        currentCVLang === 'km'
+            ? '⏳ កំពុងបង្កើតរូបភាព PNG កម្រិតច្បាស់ខ្ពស់...'
+            : '⏳ Generating Ultra-HD A4 PNG...'
+    );
 
-    html2canvas(cvElement, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: paperColor
-    })
-        .then((canvas) => {
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-            showToast('📸 CV downloaded as PNG!');
-        })
-        .finally(() => {
-            wrapper.style.transform = prevTransform;
-            wrapper.style.marginBottom = prevMargin;
-            updatePreviewScale();
-        });
+    try {
+        const canvas = await renderHighResCVCanvas(cvElement, paperColor);
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        showToast(
+            currentCVLang === 'km'
+                ? '📸 បានទាញយករូបភាព CV កម្រិតច្បាស់ខ្ពស់!'
+                : '📸 Ultra-HD A4 PNG downloaded!'
+        );
+    } catch (err) {
+        console.error('PNG export error:', err);
+        showToast('⚠️ Failed to export PNG. Please try again.');
+    }
 }
 
-function downloadCVAsPDF() {
-    const rawName = document.getElementById('cv-in-name').value.trim() || 'CV';
-    const originalTitle = document.title;
-    document.title = rawName + ' - CV';
-    window.print();
-    document.title = originalTitle;
+async function downloadCVAsPDF() {
+    const cvElement = document.getElementById('cv-document');
+    if (!cvElement) return;
+
+    const rawName = document.getElementById('cv-in-name')?.value.trim() || 'CV';
+    const fileName = rawName.replace(/\s+/g, '_') + '_CV.pdf';
+    const paperColor = document.getElementById('cv-in-paper-color')?.value || '#ffffff';
+
+    if (typeof html2canvas === 'undefined') {
+        const originalTitle = document.title;
+        document.title = rawName + ' - CV';
+        window.print();
+        document.title = originalTitle;
+        return;
+    }
+
+    showToast(
+        currentCVLang === 'km'
+            ? '⏳ កំពុងបង្កើតឯកសារ PDF កម្រិតច្បាស់ខ្ពស់...'
+            : '⏳ Generating Ultra-HD zoomable PDF...'
+    );
+
+    try {
+        const [JsPDF, canvas] = await Promise.all([
+            loadJsPDF(),
+            renderHighResCVCanvas(cvElement, paperColor)
+        ]);
+
+        const imgData = canvas.toDataURL('image/png');
+        const pageWidth = 210;
+        const calculatedHeight = (canvas.height * pageWidth) / canvas.width;
+        const isStandardA4 = Math.abs(calculatedHeight - 297) <= 2;
+        const pageHeight = isStandardA4 ? 297 : calculatedHeight;
+
+        const pdf = new JsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: isStandardA4 ? 'a4' : [pageWidth, pageHeight],
+            compress: true
+        });
+
+        // Lossless FAST Flate compression keeps text and icons crisp when zooming in
+        pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+        pdf.save(fileName);
+
+        showToast(
+            currentCVLang === 'km'
+                ? '✅ បានទាញយក PDF កម្រិតច្បាស់ខ្ពស់ជោគជ័យ!'
+                : '✅ Ultra-HD PDF downloaded! Crisp at any zoom level.'
+        );
+    } catch (err) {
+        console.error('PDF export error:', err);
+        const originalTitle = document.title;
+        document.title = rawName + ' - CV';
+        window.print();
+        document.title = originalTitle;
+    }
 }
 
 // ==================== DARK MODE FUNCTIONS ====================
