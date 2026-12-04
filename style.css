@@ -859,6 +859,7 @@ body {
 /* ==================== CV BUILDER STYLES ==================== */
 .cv-builder-wrapper {
     --mode-font-mono: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --khmer-font: "Kantumruy Pro", "Noto Sans Khmer", "Khmer OS Siemreap", "Segoe UI", sans-serif;
     --navy: #143d59;
     --primary-btn: #0f766e;
     --accent: #0284c7;
@@ -885,6 +886,19 @@ body {
     background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: 20px 20px;
     color: var(--text-ui);
+}
+
+.cv-builder-wrapper.lang-km,
+.cv-builder-wrapper.lang-km input,
+.cv-builder-wrapper.lang-km select,
+.cv-builder-wrapper.lang-km textarea,
+.cv-builder-wrapper.lang-km button,
+.cv-builder-wrapper.lang-km .cv-container {
+    font-family: var(--khmer-font);
+}
+
+.cv-builder-wrapper.lang-km .cv-container {
+    line-height: 1.62;
 }
 
 body.dark-mode .cv-builder-wrapper {
@@ -955,7 +969,60 @@ body.dark-mode .cv-builder-wrapper {
 .cv-header-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.cv-lang-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.cv-lang-pill {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+    background: var(--primary-btn);
+    border-radius: 999px;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 1;
+}
+
+.cv-builder-wrapper.lang-km .cv-lang-pill {
+    transform: translateX(100%);
+}
+
+.cv-lang-option {
+    position: relative;
+    z-index: 2;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted-ui);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.cv-builder-wrapper:not(.lang-km) .cv-lang-option[data-lang="en"] {
+    color: #ffffff;
+}
+
+.cv-builder-wrapper.lang-km .cv-lang-option[data-lang="km"] {
+    color: #ffffff;
+}
+
+body.dark-mode .cv-builder-wrapper.lang-km .cv-lang-option[data-lang="km"] {
+    color: #090d16;
 }
 
 .cv-theme-switch {
@@ -1070,6 +1137,13 @@ body.dark-mode .cv-btn-img {
     margin: 16px 0 9px;
     padding-bottom: 5px;
     border-bottom: 1px solid var(--border);
+}
+
+.cv-builder-wrapper.lang-km .cv-form-group-title {
+    font-family: var(--khmer-font);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 13px;
 }
 
 .cv-form-grid-2 {
@@ -1286,10 +1360,13 @@ body.dark-mode .cv-btn-img {
 
 .cv-contact-icon {
     flex-shrink: 0;
-    width: 15px;
-    height: 15px;
+    width: 15px !important;
+    height: 15px !important;
+    max-width: 15px !important;
+    max-height: 15px !important;
     margin-top: 2px;
     fill: var(--cv-sidebar-text);
+    display: inline-block;
 }
 
 .cv-lang-row {
@@ -1403,13 +1480,20 @@ body.dark-mode .cv-btn-img {
 
 /* ==================== PRINT / PDF EXPORT ==================== */
 @media print {
+    html,
     body {
-        background: none !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
         padding: 0 !important;
+        background: none !important;
     }
 
     .main-container {
         max-width: 100% !important;
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     .cyber-header,
@@ -1431,27 +1515,32 @@ body.dark-mode .cv-btn-img {
         padding: 0 !important;
         margin: 0 !important;
         border: none !important;
+        border-radius: 0 !important;
     }
 
     .cv-app-shell,
     .cv-preview-area {
         display: block !important;
         padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
     }
 
     .cv-scale-wrapper {
-        width: 100% !important;
-        height: auto !important;
+        width: 210mm !important;
+        height: 297mm !important;
         transform: none !important;
-        margin-bottom: 0 !important;
+        margin: 0 !important;
     }
 
     .cv-container {
-        width: 100% !important;
-        min-height: auto !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        height: 297mm !important;
         box-shadow: none !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
     @page {
