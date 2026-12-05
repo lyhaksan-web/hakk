@@ -5,11 +5,20 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     min-height: 100vh;
     padding: 20px;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
     transition: background 0.35s ease, color 0.35s ease;
 }
 
@@ -442,6 +451,8 @@ body {
     border: 1px solid #e0e0e0;
     line-height: 1.6;
     word-break: break-word;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
 }
 
 .info-section-panel {
@@ -556,6 +567,8 @@ body {
     padding: 16px;
     max-height: 460px;
     overflow-y: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
 }
 
 .account-stats {
@@ -934,6 +947,8 @@ body.dark-mode .cv-builder-wrapper {
     padding: 18px 18px 30px;
     max-height: 1120px;
     overflow-y: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.06);
 }
 
@@ -1278,6 +1293,7 @@ body.dark-mode .cv-btn-img {
     display: flex;
     justify-content: center;
     transform-origin: top center;
+    will-change: transform;
 }
 
 .cv-container {
@@ -1289,11 +1305,15 @@ body.dark-mode .cv-btn-img {
     --cv-main-text: #1f2937;
     --cv-main-muted: #374151;
     --cv-main-border: #374151;
+    --cv-font-family: "Segoe UI", "Kantumruy Pro", sans-serif;
+    --cv-base-size: 16px;
 
     width: 210mm;
     min-height: 297mm;
     background: var(--cv-paper-bg);
     color: var(--cv-main-text);
+    font-family: var(--cv-font-family);
+    font-size: var(--cv-base-size);
     display: grid;
     grid-template-columns: 34% 66%;
     box-shadow: var(--cv-shadow);
@@ -1433,6 +1453,15 @@ body.dark-mode .cv-btn-img {
     font-size: 12.5px;
     color: var(--cv-main-text);
     text-align: justify;
+    white-space: pre-line;
+}
+
+#cv-out-pob,
+#cv-out-address {
+    white-space: pre-line;
+    display: inline-block;
+    width: 100%;
+    word-break: break-word;
 }
 
 .cv-personal-table,
@@ -1448,8 +1477,16 @@ body.dark-mode .cv-btn-img {
 }
 
 .cv-personal-table td.label {
-    width: 155px;
+    width: 150px;
     color: var(--cv-main-text);
+}
+
+.cv-personal-table td.colon,
+.cv-timeline-table td.colon {
+    width: 14px;
+    text-align: left;
+    color: var(--cv-main-text);
+    user-select: none;
 }
 
 .cv-personal-table td.value,
@@ -1464,7 +1501,7 @@ body.dark-mode .cv-btn-img {
 }
 
 .cv-timeline-table td.period {
-    width: 118px;
+    width: 114px;
     white-space: nowrap;
 }
 
