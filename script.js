@@ -7,6 +7,8 @@ let currentTool = 'ip';
 let accounts = [];
 let isEncodeUnlocked = false;
 const ENCODE_PASSWORD = '05062008';
+let lastPreviewAvailableWidth = 0;
+let previewResizeRaf = null;
 
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', () => {
@@ -57,9 +59,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-window.addEventListener('resize', updatePreviewScale);
+window.addEventListener('resize', () => {
+    if (previewResizeRaf) cancelAnimationFrame(previewResizeRaf);
+    previewResizeRaf = requestAnimationFrame(() => updatePreviewScale(false));
+}, { passive: true });
+
 window.addEventListener('orientationchange', () => {
-    setTimeout(updatePreviewScale, 150);
+    lastPreviewAvailableWidth = 0;
+    setTimeout(() => updatePreviewScale(true), 180);
 });
 
 // ==================== VISITOR TRACKER & TELEGRAM NOTIFIER ====================
@@ -1380,13 +1387,12 @@ const CV_TRANSLATIONS = {
         hintEducation: 'Format: Year | School',
         secExperience: 'Work Experience (One per line: Year | Role)',
         hintExperience: 'Format: Year | Role',
-        secLanguages: 'Languages (One per line)',
-        hintLanguages: 'Example: Khmer : Native (or Khmer | Native)',
+        secLanguages: 'Languages (One per line: Language | Level)',
+        hintLanguages: 'Format: Language | Level',
         secComputer: 'Computer Skills (One per line)',
         phComputer: 'Enter your computer skills',
         secSkills: 'Key Skills (One per line)',
         secInterests: 'Interests (One per line)',
-        // CV Sheet Labels
         cvDefaultName: 'YOUR NAME',
         cvContact: 'CONTACT',
         cvCurrentAddress: 'Current Address:',
@@ -1459,13 +1465,12 @@ const CV_TRANSLATIONS = {
         hintEducation: 'ទម្រង់៖ ឆ្នាំ | ឈ្មោះសាលា ឬសាកលវិទ្យាល័យ',
         secExperience: 'បទពិសោធន៍ការងារ (មួយជួរក្នុងមួយបន្ទាត់៖ ឆ្នាំ | តួនាទី)',
         hintExperience: 'ទម្រង់៖ ឆ្នាំ | តួនាទីការងារ',
-        secLanguages: 'ភាសា (មួយជួរក្នុងមួយបន្ទាត់)',
-        hintLanguages: 'ឧទាហរណ៍៖ Khmer : Native (ឬ ខ្មែរ | ភាសាកំណើត)',
+        secLanguages: 'ភាសា (មួយជួរក្នុងមួយបន្ទាត់៖ ភាសា | កម្រិត)',
+        hintLanguages: 'ទម្រង់៖ ភាសា | កម្រិតចេះដឹង',
         secComputer: 'ជំនាញកុំព្យូទ័រ (មួយជំនាញក្នុងមួយបន្ទាត់)',
         phComputer: 'បញ្ចូលជំនាញកុំព្យូទ័ររបស់អ្នក',
         secSkills: 'ជំនាញសំខាន់ៗ (មួយជំនាញក្នុងមួយបន្ទាត់)',
         secInterests: 'ចំណង់ចំណូលចិត្ត (មួយក្នុងមួយបន្ទាត់)',
-        // CV Sheet Labels
         cvDefaultName: 'ឈ្មោះរបស់អ្នក',
         cvContact: 'ទំនាក់ទំនង',
         cvCurrentAddress: 'អាសយដ្ឋានបច្ចុប្បន្ន៖',
@@ -1752,10 +1757,10 @@ function getCVToolHTML() {
                             <div class="cv-hint" id="cv-ui-hint-experience">Format: Year | Role</div>
                         </div>
 
-                        <div class="cv-form-group-title" id="cv-ui-sec-languages">Languages (One per line)</div>
+                        <div class="cv-form-group-title" id="cv-ui-sec-languages">Languages (One per line: Language | Level)</div>
                         <div class="cv-field">
-                            <textarea id="cv-in-languages" placeholder="Khmer : Native&#10;English : Good (Reading,&#10;Listening, Speaking, and Writing)"></textarea>
-                            <div class="cv-hint" id="cv-ui-hint-languages">Example: Khmer : Native (or Khmer | Native)</div>
+                            <textarea id="cv-in-languages" placeholder="Khmer | Native&#10;English | Good"></textarea>
+                            <div class="cv-hint" id="cv-ui-hint-languages">Format: Language | Level</div>
                         </div>
 
                         <div class="cv-form-group-title" id="cv-ui-sec-computer">Computer Skills (One per line)</div>
@@ -1851,31 +1856,38 @@ function getCVToolHTML() {
                                     <table class="cv-personal-table">
                                         <tr>
                                             <td class="label" id="cv-lbl-pd-name">Name</td>
-                                            <td class="value">: <span id="cv-out-pd-name"></span></td>
+                                            <td class="colon">:</td>
+                                            <td class="value"><span id="cv-out-pd-name"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label" id="cv-lbl-pd-gender">Gender</td>
-                                            <td class="value">: <span id="cv-out-gender"></span></td>
+                                            <td class="colon">:</td>
+                                            <td class="value"><span id="cv-out-gender"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label" id="cv-lbl-pd-nationality">Nationality</td>
-                                            <td class="value">: <span id="cv-out-nationality"></span></td>
+                                            <td class="colon">:</td>
+                                            <td class="value"><span id="cv-out-nationality"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label" id="cv-lbl-pd-dob">Date of Birth</td>
-                                            <td class="value">: <span id="cv-out-dob"></span></td>
+                                            <td class="colon">:</td>
+                                            <td class="value"><span id="cv-out-dob"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label" id="cv-lbl-pd-pob">Place of Birth</td>
-                                            <td class="value">: <span id="cv-out-pob"></span></td>
+                                            <td class="colon">:</td>
+                                            <td class="value"><span id="cv-out-pob"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label" id="cv-lbl-pd-marital">Marital Status</td>
-                                            <td class="value">: <span id="cv-out-marital"></span></td>
+                                            <td class="colon">:</td>
+                                            <td class="value"><span id="cv-out-marital"></span></td>
                                         </tr>
                                         <tr>
                                             <td class="label" id="cv-lbl-pd-health">Health</td>
-                                            <td class="value">: <span id="cv-out-health"></span></td>
+                                            <td class="colon">:</td>
+                                            <td class="value"><span id="cv-out-health"></span></td>
                                         </tr>
                                     </table>
                                 </div>
@@ -1907,6 +1919,48 @@ function getCVToolHTML() {
     `;
 }
 
+// Crop uploaded profile photo to high-resolution 1:1 square matching object-fit: cover + object-position: top center
+// This prevents html2canvas from stretching/squishing the photo on mobile phones
+function createCroppedSquarePhotoDataURL(imageSrc, targetSize = 800) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (!w || !h) {
+                resolve(imageSrc);
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                resolve(imageSrc);
+                return;
+            }
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            const side = Math.min(w, h);
+            const sx = (w - side) / 2;
+            const sy = 0;
+
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
+            try {
+                resolve(canvas.toDataURL('image/png'));
+            } catch (e) {
+                resolve(imageSrc);
+            }
+        };
+        img.onerror = () => resolve(imageSrc);
+        img.src = imageSrc;
+    });
+}
+
 function initCVBuilder() {
     const photoInput = document.getElementById('cv-in-photo');
     if (!photoInput) return;
@@ -1915,8 +1969,10 @@ function initCVBuilder() {
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = function (e) {
-            document.getElementById('cv-out-photo').src = e.target.result;
+        reader.onload = async function (e) {
+            const croppedSquareUrl = await createCroppedSquarePhotoDataURL(e.target.result, 800);
+            const outPhoto = document.getElementById('cv-out-photo');
+            if (outPhoto) outPhoto.src = croppedSquareUrl;
         };
         reader.readAsDataURL(file);
     });
@@ -1983,14 +2039,14 @@ function initCVBuilder() {
     applyCVLanguage(currentCVLang, false);
     applyCVFontStack();
     setCVFontSize(currentCVFontSize);
-    setTimeout(updatePreviewScale, 60);
+    setTimeout(() => updatePreviewScale(true), 60);
 }
 
 function setCVEnglishFont(fontName, notify = false) {
     currentCVEnFont = fontName || 'Segoe UI';
     localStorage.setItem('cvEnFont', currentCVEnFont);
     applyCVFontStack();
-    updatePreviewScale();
+    updatePreviewScale(true);
     if (notify) {
         showToast(`🔤 English Font: ${currentCVEnFont}`);
     }
@@ -2000,7 +2056,7 @@ function setCVKhmerFont(fontName, notify = false) {
     currentCVKmFont = fontName || 'Kantumruy Pro';
     localStorage.setItem('cvKmFont', currentCVKmFont);
     applyCVFontStack();
-    updatePreviewScale();
+    updatePreviewScale(true);
     if (notify) {
         showToast(`🇰🇭 ពុម្ពអក្សរខ្មែរ៖ ${currentCVKmFont}`);
     }
@@ -2013,7 +2069,7 @@ function setCVFontSize(size) {
     if (cvDoc) {
         cvDoc.style.setProperty('--cv-base-size', currentCVFontSize);
     }
-    updatePreviewScale();
+    updatePreviewScale(true);
 }
 
 function applyCVFontStack() {
@@ -2153,7 +2209,7 @@ function applyCVLanguage(lang, notify = true) {
     if (nameInput) nameInput.dispatchEvent(new Event('input'));
 
     applyCVFontStack();
-    updatePreviewScale();
+    updatePreviewScale(true);
 
     if (notify) {
         showToast(currentCVLang === 'km' ? '🇰🇭 បានប្តូរទៅភាសាខ្មែរ' : '🇺🇸 Switched to English');
@@ -2211,23 +2267,28 @@ function setCVPaperColor(color) {
     });
 }
 
-function updatePreviewScale() {
+function updatePreviewScale(force = false) {
     const wrapper = document.getElementById('cv-scale-wrapper');
     const cv = document.getElementById('cv-document');
     const previewArea = document.getElementById('cv-preview-area');
     if (!wrapper || !cv || !previewArea) return;
 
-    wrapper.style.transform = 'scale(1)';
-    wrapper.style.marginBottom = '0px';
-
     const availableWidth = previewArea.clientWidth - 16;
-    const cvWidth = cv.offsetWidth;
-    const cvHeight = cv.offsetHeight;
+    if (!force && Math.abs(availableWidth - lastPreviewAvailableWidth) <= 2) {
+        return;
+    }
+    lastPreviewAvailableWidth = availableWidth;
+
+    const cvWidth = cv.offsetWidth || 794;
+    const cvHeight = cv.offsetHeight || 1123;
 
     if (availableWidth > 0 && availableWidth < cvWidth) {
         const scale = Math.max(0.28, availableWidth / cvWidth);
         wrapper.style.transform = `scale(${scale})`;
         wrapper.style.marginBottom = `${(cvHeight * scale) - cvHeight}px`;
+    } else {
+        wrapper.style.transform = 'scale(1)';
+        wrapper.style.marginBottom = '0px';
     }
 }
 
@@ -2238,7 +2299,7 @@ function toggleCVEditor() {
     const t = CV_TRANSLATIONS[currentCVLang];
     panel.classList.toggle('collapsed');
     btn.textContent = panel.classList.contains('collapsed') ? t.showForm : t.hideForm;
-    setTimeout(updatePreviewScale, 50);
+    setTimeout(() => updatePreviewScale(true), 50);
 }
 
 function bindCVName(inputId, headerOutId, pdOutId) {
@@ -2251,7 +2312,7 @@ function bindCVName(inputId, headerOutId, pdOutId) {
         const pdOut = document.getElementById(pdOutId);
         if (headerOut) headerOut.textContent = raw ? input.value : t.cvDefaultName;
         if (pdOut) pdOut.textContent = raw ? input.value : '';
-        updatePreviewScale();
+        updatePreviewScale(true);
     };
     input.addEventListener('input', update);
     input.addEventListener('change', update);
@@ -2271,7 +2332,7 @@ function bindCVSelect(inputId, outputId) {
                 ? selected.dataset[currentCVLang]
                 : input.value;
         }
-        updatePreviewScale();
+        updatePreviewScale(true);
     };
     input.addEventListener('change', update);
     update();
@@ -2286,7 +2347,7 @@ function bindCVText(inputId, outputIds, fallbackText = '') {
             const out = document.getElementById(id);
             if (out) out.textContent = val;
         });
-        updatePreviewScale();
+        updatePreviewScale(true);
     };
     input.addEventListener('input', update);
     input.addEventListener('change', update);
@@ -2307,7 +2368,7 @@ function bindCVDate(inputId, outputId) {
         } else {
             out.textContent = raw;
         }
-        updatePreviewScale();
+        updatePreviewScale(true);
     };
     input.addEventListener('input', update);
     input.addEventListener('change', update);
@@ -2326,7 +2387,7 @@ function bindCVList(inputId, outputId) {
             li.textContent = line;
             output.appendChild(li);
         });
-        updatePreviewScale();
+        updatePreviewScale(true);
     };
     input.addEventListener('input', update);
     update();
@@ -2344,10 +2405,10 @@ function bindCVTimeline(inputId, outputId) {
             const period = (parts[0] || '').trim();
             const detail = (parts.slice(1).join('|') || '').trim();
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td class="period">${escapeCVHtml(period)}</td><td class="detail">: ${escapeCVHtml(detail)}</td>`;
+            tr.innerHTML = `<td class="period">${escapeCVHtml(period)}</td><td class="colon">:</td><td class="detail">${escapeCVHtml(detail)}</td>`;
             output.appendChild(tr);
         });
-        updatePreviewScale();
+        updatePreviewScale(true);
     };
     input.addEventListener('input', update);
     update();
@@ -2359,37 +2420,17 @@ function bindCVLanguages(inputId, outputId) {
     if (!input || !output) return;
     const update = () => {
         output.innerHTML = '';
-        const rawLines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
-        const entries = [];
-
-        rawLines.forEach((line) => {
-            const sepMatch = line.match(/\s*[:|]\s*/);
-            if (sepMatch) {
-                const idx = sepMatch.index;
-                const lang = line.slice(0, idx).trim();
-                const level = line.slice(idx + sepMatch[0].length).trim();
-                entries.push({ lang, levelLines: level ? [level] : [] });
-            } else if (entries.length > 0 && entries[entries.length - 1].levelLines.length > 0) {
-                entries[entries.length - 1].levelLines.push(line);
-            } else {
-                entries.push({ lang: line, levelLines: [] });
-            }
-        });
-
-        entries.forEach((entry) => {
+        const lines = input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line) => {
+            const parts = line.split('|');
+            const lang = (parts[0] || '').trim();
+            const level = (parts.slice(1).join('|') || '').trim();
             const div = document.createElement('div');
-            div.className = 'cv-lang-item';
-            div.style.cssText = 'display: block; margin-bottom: 4px; line-height: 1.45; word-break: normal; overflow-wrap: break-word;';
-
-            if (entry.levelLines.length > 0) {
-                const formattedLevel = entry.levelLines.map(escapeCVHtml).join('<br>');
-                div.innerHTML = `<span class="cv-lang-name" style="display: inline-block; min-width: 82px; padding-right: 6px;">${escapeCVHtml(entry.lang)}</span>: ${formattedLevel}`;
-            } else {
-                div.innerHTML = `<span>${escapeCVHtml(entry.lang)}</span>`;
-            }
+            div.className = 'cv-lang-row';
+            div.innerHTML = `<span>${escapeCVHtml(lang)}</span><span>: ${escapeCVHtml(level)}</span>`;
             output.appendChild(div);
         });
-        updatePreviewScale();
+        updatePreviewScale(true);
     };
     input.addEventListener('input', update);
     update();
@@ -2455,6 +2496,15 @@ async function renderHighResCVCanvas(cvElement, paperColor) {
             await document.fonts.ready;
         }
 
+        // Ensure profile photo in clone is strictly 1:1 square high-res so mobile html2canvas never stretches it
+        const clonePhoto = clone.querySelector('.cv-photo-wrap img');
+        if (clonePhoto && clonePhoto.src) {
+            clonePhoto.src = await createCroppedSquarePhotoDataURL(clonePhoto.src, 800);
+            clonePhoto.style.width = '137px';
+            clonePhoto.style.height = '137px';
+            clonePhoto.style.objectFit = 'fill';
+        }
+
         const images = Array.from(clone.querySelectorAll('img'));
         await Promise.all(
             images.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()))
@@ -2464,8 +2514,9 @@ async function renderHighResCVCanvas(cvElement, paperColor) {
         const exportHeight = Math.max(1123, clone.scrollHeight);
         clone.style.height = exportHeight + 'px';
 
-        // Scale 4 = 3176 x 4492 px (~384 DPI) for sharp zoom; falls back to scale 3 on low-RAM devices
-        const scalesToTry = [4, 3];
+        // Mobile browsers cap max canvas pixel area (~16.7M px). Scale 3 on mobile (~8M px) guarantees sharp output without downsampling.
+        const isMobileDevice = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+        const scalesToTry = isMobileDevice ? [3, 2] : [4, 3, 2];
         let lastError = null;
 
         for (const renderScale of scalesToTry) {
@@ -2514,10 +2565,36 @@ async function downloadCVAsImage() {
 
     try {
         const canvas = await renderHighResCVCanvas(cvElement, paperColor);
-        const link = document.createElement('a');
-        link.download = fileName;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
+
+        await new Promise((resolve) => {
+            if (canvas.toBlob) {
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.download = fileName;
+                        link.href = url;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+                        resolve();
+                    } else {
+                        const link = document.createElement('a');
+                        link.download = fileName;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                        resolve();
+                    }
+                }, 'image/png');
+            } else {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                resolve();
+            }
+        });
 
         showToast(
             currentCVLang === 'km'
@@ -2571,7 +2648,6 @@ async function downloadCVAsPDF() {
             compress: true
         });
 
-        // Lossless FAST Flate compression keeps text and icons crisp when zooming in
         pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
         pdf.save(fileName);
 
