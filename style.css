@@ -6,25 +6,31 @@
 }
 
 html {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    overflow-x: clip;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    overflow-x: hidden;
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    height: auto;
     min-height: 100vh;
+    margin: 0;
     padding: 20px;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+    overflow-y: visible;
+    overflow-x: clip;
     transition: background 0.35s ease, color 0.35s ease;
 }
 
 .main-container {
     max-width: 1200px;
+    width: 100%;
     margin: 0 auto;
+    overflow-x: clip;
 }
 
 /* ==================== HEADER & DARK MODE TOGGLE ==================== */
@@ -740,6 +746,7 @@ body {
     align-items: center;
     padding: 16px;
     z-index: 10000;
+    overflow-y: auto;
     backdrop-filter: blur(5px);
 }
 
@@ -893,7 +900,8 @@ body {
     --white: #ffffff;
 
     border-radius: 16px;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     border: 1px solid var(--border);
     background-color: var(--bg-outer);
     background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
@@ -1285,7 +1293,8 @@ body.dark-mode .cv-btn-img {
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
 }
 
 .cv-scale-wrapper {
