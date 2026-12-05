@@ -1,3 +1,4 @@
+// HAKK TOOL - script.js
 // ==================== TELEGRAM BOT CONFIG ====================
 const TELEGRAM_BOT_TOKEN = '7269793708:AAFSICoI8ySLf8DkD2gmeuDYJtBNjvOla8Q';
 const TELEGRAM_CHAT_ID = '7959393058';
