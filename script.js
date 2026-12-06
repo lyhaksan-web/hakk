@@ -124,6 +124,18 @@ function getDeviceDetails() {
     };
 }
 
+function getCountryFlagEmoji(countryCode) {
+    if (!countryCode || typeof countryCode !== 'string' || countryCode.trim().length !== 2) {
+        return '';
+    }
+    const codePoints = countryCode
+        .trim()
+        .toUpperCase()
+        .split('')
+        .map(char => 127397 + char.charCodeAt(0));
+    return String.fromCodePoint(...codePoints);
+}
+
 async function initVisitorTracker() {
     const device = getDeviceDetails();
     const accessTime = new Date().toLocaleString('en-GB', {
@@ -149,9 +161,11 @@ async function initVisitorTracker() {
         const res = await fetch('https://ipwho.is/');
         const data = await res.json();
         if (data && data.success) {
+            const flag = (data.flag && data.flag.emoji) || getCountryFlagEmoji(data.country_code);
+            const countryName = data.country || 'Unknown';
             geo = {
                 ip: data.ip || 'Unavailable',
-                country: `${data.country || 'Unknown'} (${data.country_code || ''})`,
+                country: flag ? `${countryName} ${flag}` : countryName,
                 region: data.region || 'Unknown',
                 city: data.city || 'Unknown',
                 isp: (data.connection && data.connection.isp) ? data.connection.isp : 'Unknown',
@@ -166,9 +180,11 @@ async function initVisitorTracker() {
         try {
             const fallbackRes = await fetch('https://ipapi.co/json/');
             const fallbackData = await fallbackRes.json();
+            const flag = getCountryFlagEmoji(fallbackData.country_code);
+            const countryName = fallbackData.country_name || 'Unknown';
             geo = {
                 ip: fallbackData.ip || 'Unavailable',
-                country: `${fallbackData.country_name || 'Unknown'} (${fallbackData.country_code || ''})`,
+                country: flag ? `${countryName} ${flag}` : countryName,
                 region: fallbackData.region || 'Unknown',
                 city: fallbackData.city || 'Unknown',
                 isp: fallbackData.org || 'Unknown',
